@@ -9,7 +9,8 @@ Everything below is in the help page as of 2026-12-05.
 Changes not yet in `Help/ayuda.html`. Add a line per change (date, what changed, which topic); the page is
 updated in batches when asked, and the lines are removed then.
 
-None (last batch applied 2026-12-05).
+- 2026-12-05: closing the program (X, Alt+F4, taskbar) asks "¿Desea cerrar el programa?" (Cancelar / Cerrar programa;
+  Enter and Esc keep it open). "Cerrar sesión" and Windows shutting down don't ask. Topic: starting the program / shortcuts.
 
 ## Primer inicio / instalación
 

@@ -95,6 +95,16 @@ namespace ProbetaControl.ViewModels
 
         public ICommand LogoutCommand { get; }
 
+        public const string CloseQuestionTitle = "Cerrar Probeta Control";
+
+        /// <summary>
+        /// Asked when the main window is closed (X, Alt+F4, taskbar), so a click by mistake doesn't close the
+        /// program. Cancelar has the focus: Enter and Esc keep it open. Not asked on "Cerrar sesión" or when
+        /// Windows shuts down.
+        /// </summary>
+        public bool ConfirmClose() =>
+            _dialogs.Confirm(CloseQuestionTitle, "¿Desea cerrar el programa?", "Cerrar programa");
+
         /// <summary>
         /// Right after login: the probetas due today or tomorrow and those overdue for at most 30 days, unless there
         /// are none or the user chose "No volver a mostrar hoy" on this PC. Older overdue probetas alone don't open it

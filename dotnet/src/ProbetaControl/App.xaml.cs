@@ -19,6 +19,15 @@ namespace ProbetaControl
 
         private bool _showingError;
 
+        // Windows is shutting down or signing out (or an installer asked the program to close): no questions.
+        private bool _sessionEnding;
+
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            _sessionEnding = true;
+            base.OnSessionEnding(e);
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
@@ -121,6 +130,13 @@ namespace ProbetaControl
                 }
             };
             shell.ContentRendered += shown;
+            shell.Closing += (_, e) =>
+            {
+                if (!loggingOut && !_sessionEnding && !viewModel.ConfirmClose())
+                {
+                    e.Cancel = true;
+                }
+            };
             shell.Closed += (_, __) =>
             {
                 if (!loggingOut)
