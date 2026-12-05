@@ -22,6 +22,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -53,12 +54,35 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Style="{StaticResource MessageBanner}" Margin="16,10,16,0">
+        <!-- "Incluir en el informe": optional parts of some reports; ticking one lays the report out again. -->
+        <Border Grid.Row="1" Background="{StaticResource Brush.SurfaceMuted}" BorderBrush="{StaticResource Brush.Divider}"
+                BorderThickness="0,0,0,1" Padding="16,4"
+                Visibility="{Binding HasOptions, Converter={StaticResource BoolToVisibility}}">
+            <WrapPanel IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                <TextBlock Text="Incluir en el informe:" FontWeight="SemiBold" Foreground="{StaticResource Brush.TextSecondary}"
+                           VerticalAlignment="Center" Margin="0,4,16,4" />
+                <ItemsControl ItemsSource="{Binding Options}" Focusable="False" AutomationProperties.Name="Incluir en el informe">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"
+                                      VerticalAlignment="Center" Margin="0,4,20,4" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource MessageBanner}" Margin="16,10,16,0">
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
         </Border>
 
         <!-- The sheets, one under the other; only the visible ones are built and drawn. -->
-        <ListBox x:Name="PageList" Grid.Row="2" ItemsSource="{Binding Pages}" Background="{StaticResource Brush.SurfaceMuted}"
+        <ListBox x:Name="PageList" Grid.Row="3" ItemsSource="{Binding Pages}" Background="{StaticResource Brush.SurfaceMuted}"
                  BorderThickness="0" Padding="0,12" Focusable="True"
                  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True"
                  ScrollViewer.PanningMode="Both"
@@ -98,7 +122,7 @@
         </ListBox>
 
         <!-- While the data is read and the pages are laid out. -->
-        <Grid Grid.Row="2" Background="{StaticResource Brush.SurfaceMuted}" Visibility="{Binding IsPreparing, Converter={StaticResource BoolToVisibility}}">
+        <Grid Grid.Row="3" Background="{StaticResource Brush.SurfaceMuted}" Visibility="{Binding IsPreparing, Converter={StaticResource BoolToVisibility}}">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <ProgressBar IsIndeterminate="True" Width="220" Height="4" Margin="0,0,0,10" />
                 <TextBlock Text="Preparando el informe…" HorizontalAlignment="Center" />

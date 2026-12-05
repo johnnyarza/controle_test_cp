@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using NUnit.Framework;
+using NUnit.Framework.Constraints;
 using ProbetaControl.Models;
 using ProbetaControl.Services;
 using ProbetaControl.Services.Reports;
@@ -135,6 +137,68 @@ namespace ProbetaControl.Tests.Reports
             Assert.That(preview.GetPreviewPageInfo().Length, Is.EqualTo(1));
         }
 
+        [TestCase(true, true, true)]
+        [TestCase(false, true, true)]
+        [TestCase(true, false, true)]
+        [TestCase(true, true, false)]
+        [TestCase(false, false, false)]
+        public void Mix_summary_and_chart_can_each_be_left_out(bool mix, bool summary, bool chart)
+        {
+            var document = TestReport.Build(Sample(30), new TestReportSections { Mix = mix, Summary = summary, Chart = chart });
+
+            Assert.That(CellTexts(document), mix ? (IResolveConstraint)Does.Contain("Material") : Does.Not.Contain("Material"), "mix table");
+            Assert.That(CellTexts(document), summary ? (IResolveConstraint)Does.Contain("Media % fck") : Does.Not.Contain("Media % fck"), "summary table");
+            Assert.That(ChartImages(document), Is.EqualTo(chart ? 1 : 0), "chart");
+            Assert.That(CellTexts(document), Does.Contain("Resistencia de diseño (fck):"), "the test data always stays");
+            Assert.That(ResultsTable(document).Rows.Count, Is.EqualTo(31), "the probetas always stay");
+
+            var headings = BodyTexts(document);
+            Assert.That(headings.Contains("Resumen por edad"), Is.EqualTo(summary));
+            Assert.That(headings.Contains("Resistencia por edad"), Is.EqualTo(chart && !summary), "chart alone");
+        }
+
+        [Test]
+        public void Without_the_mix_the_test_data_spreads_over_two_columns()
+        {
+            var document = TestReport.Build(Sample(3), new TestReportSections { Mix = false });
+            var outer = document.Sections[0].Elements.OfType<Table>().First();
+
+            var left = outer.Rows[0].Cells[0].Elements.OfType<Table>().Single().Rows.Count;
+            var right = outer.Rows[0].Cells[2].Elements.OfType<Table>().Single().Rows.Count;
+
+            Assert.That(left + right, Is.EqualTo(8), "client … water/cement ratio");
+            Assert.That((left, right), Is.EqualTo((4, 4)));
+        }
+
+        [Test]
+        public void Before_any_result_the_note_names_only_the_parts_asked_for()
+        {
+            var data = Sample(4); // The last 4 probetas are not broken.
+
+            Assert.That(BodyTexts(TestReport.Build(data)).Any(t => t.Contains("el resumen y el gráfico aparecen")), Is.True);
+            Assert.That(BodyTexts(TestReport.Build(data, new TestReportSections { Summary = false })).Any(t => t.Contains("el gráfico aparece")), Is.True);
+            Assert.That(BodyTexts(TestReport.Build(data, new TestReportSections { Summary = false, Chart = false })).Any(t => t.Contains("Todavía no hay")), Is.False);
+        }
+
+        [Test]
+        public void Report_choices_are_remembered_on_this_pc()
+        {
+            try
+            {
+                LocalSettings.TestReportSections = new TestReportSections { Mix = false, Chart = false };
+                var read = LocalSettings.TestReportSections;
+                Assert.That((read.Mix, read.Summary, read.Chart), Is.EqualTo((false, true, false)));
+
+                LocalSettings.TestReportSections = TestReportSections.All;
+                read = LocalSettings.TestReportSections;
+                Assert.That((read.Mix, read.Summary, read.Chart), Is.EqualTo((true, true, true)));
+            }
+            finally
+            {
+                LocalSettings.TestReportSections = TestReportSections.All;
+            }
+        }
+
         [Test]
         public void Chart_is_left_out_until_there_are_results()
         {
@@ -170,6 +234,26 @@ namespace ProbetaControl.Tests.Reports
             var test = new CompressionTest { Id = 12, TestDate = new DateTime(2026, 10, 1), ClientName = "Constructora", ProjectName = "Torre" };
             Assert.That(ReportService.TestFileName(test), Is.EqualTo("2026-10-01 Ensayo 12 - Constructora - Torre"));
         }
+
+        /// <summary>Every table of the body, nested ones too.</summary>
+        private static IEnumerable<Table> AllTables(DocumentElements elements) =>
+            elements.OfType<Table>().SelectMany(t => new[] { t }.Concat(
+                t.Rows.Cast<Row>().SelectMany(r => r.Cells.Cast<Cell>()).SelectMany(c => AllTables(c.Elements))));
+
+        private static List<string> CellTexts(Document document) =>
+            AllTables(document.Sections[0].Elements).SelectMany(t => t.Rows.Cast<Row>()).SelectMany(r => r.Cells.Cast<Cell>())
+                .Select(CellText).ToList();
+
+        /// <summary>Paragraphs of the body outside tables (headings, notes).</summary>
+        private static List<string> BodyTexts(Document document) =>
+            document.Sections[0].Elements.OfType<Paragraph>()
+                .Select(p => string.Concat(p.Elements.OfType<MigraDoc.DocumentObjectModel.Text>().Select(t => t.Content))).ToList();
+
+        /// <summary>The strength chart: the only picture 62 mm tall.</summary>
+        private static int ChartImages(Document document) =>
+            AllTables(document.Sections[0].Elements).SelectMany(t => t.Rows.Cast<Row>()).SelectMany(r => r.Cells.Cast<Cell>())
+                .SelectMany(c => c.Elements.OfType<Paragraph>()).SelectMany(p => p.Elements.OfType<MigraDoc.DocumentObjectModel.Shapes.Image>())
+                .Count(i => Math.Abs(i.Height.Millimeter - 62) < 0.1);
 
         internal static string CellText(Cell cell) =>
             string.Concat(cell.Elements.OfType<Paragraph>().SelectMany(p => p.Elements.OfType<MigraDoc.DocumentObjectModel.Text>()).Select(t => t.Content));

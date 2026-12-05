@@ -105,6 +105,48 @@ namespace ProbetaControl.Tests.Reports
         }
 
         [Test]
+        public async Task Unticking_a_part_in_the_preview_lays_the_report_out_again_and_is_remembered()
+        {
+            var test = await NewTestAsync();
+            await Services.Specimens.SaveAsync(NewSpecimen(test.Id, Today.AddDays(-30), 28, load: 40), testUnlocked: true);
+            LocalSettings.TestReportSections = new ProbetaControl.Services.Reports.TestReportSections { Mix = false };
+            try
+            {
+                var dialogs = new ScriptedDialogs();
+                var page = new TestDetailPageViewModel(Services, dialogs, new RecordingNavigator(), test.Id);
+                await page.OnNavigatedToAsync();
+                ReportPreviewViewModel preview = null;
+                dialogs.Answer(d =>
+                {
+                    preview = (ReportPreviewViewModel)d;
+                    return false;
+                });
+                page.PrintCommand.Execute(null);
+
+                Assert.That(preview.HasOptions, Is.True);
+                Assert.That(preview.Options.Select(o => (o.Text, o.IsChecked)), Is.EqualTo(new[]
+                {
+                    ("Dosificación por m³", false), ("Resumen por edad", true), ("Gráfico", true),
+                }), "as last time on this PC");
+                var first = preview.Renderer;
+                Assert.That(first, Is.Not.Null);
+
+                preview.Options[2].IsChecked = false;
+                await preview.Loading;
+
+                Assert.That(preview.IsReady, Is.True);
+                Assert.That(preview.Renderer, Is.Not.SameAs(first), "laid out again");
+                Assert.That(preview.PageCount, Is.EqualTo(1));
+                var saved = LocalSettings.TestReportSections;
+                Assert.That((saved.Mix, saved.Summary, saved.Chart), Is.EqualTo((false, true, false)));
+            }
+            finally
+            {
+                LocalSettings.TestReportSections = ProbetaControl.Services.Reports.TestReportSections.All;
+            }
+        }
+
+        [Test]
         public async Task Imprimir_prints_the_filtered_probetas_without_archived_ones_and_saves_a_pdf()
         {
             var test = await NewTestAsync();

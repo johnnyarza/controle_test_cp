@@ -48,12 +48,13 @@ namespace ProbetaControl.Services.Reports
 
         /// <summary>
         /// The ensayo report with the probetas that match <paramref name="filter"/> (null = all);
-        /// archived probetas are never printed.
+        /// archived probetas are never printed. <paramref name="sections"/>: the optional parts (null = all).
         /// </summary>
-        public async Task<Document> BuildTestReportAsync(int testId, SpecimenFilter filter, CancellationToken cancellationToken = default)
+        public async Task<Document> BuildTestReportAsync(int testId, SpecimenFilter filter, TestReportSections sections = null,
+            CancellationToken cancellationToken = default)
         {
             var data = await GetTestReportDataAsync(testId, filter, cancellationToken);
-            return await Task.Run(() => TestReport.Build(data), cancellationToken);
+            return await Task.Run(() => TestReport.Build(data, sections), cancellationToken);
         }
 
         /// <summary>

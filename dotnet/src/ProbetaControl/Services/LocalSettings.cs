@@ -39,6 +39,32 @@ namespace ProbetaControl.Services
             set => Write("MoreRowsHintShownOn", value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// The ensayo report's "Incluir en el informe" choices, offered again next time. Stored as the parts left
+        /// out ("Mix,Chart"), so a part added later starts included.
+        /// </summary>
+        public static Reports.TestReportSections TestReportSections
+        {
+            get
+            {
+                var hidden = Read().TryGetValue("TestReportHidden", out var value)
+                    ? value.Split(',').Select(part => part.Trim()).ToList()
+                    : new List<string>();
+                return new Reports.TestReportSections
+                {
+                    Mix = !hidden.Contains("Mix"),
+                    Summary = !hidden.Contains("Summary"),
+                    Chart = !hidden.Contains("Chart"),
+                };
+            }
+            set => Write("TestReportHidden", string.Join(",", new[]
+            {
+                value.Mix ? null : "Mix",
+                value.Summary ? null : "Summary",
+                value.Chart ? null : "Chart",
+            }.Where(part => part != null)));
+        }
+
         private static DateTime? ReadDate(string key) =>
             Read().TryGetValue(key, out var value)
             && DateTime.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,

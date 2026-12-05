@@ -25,15 +25,36 @@ namespace ProbetaControl.Services.Reports
     }
 
     /// <summary>
+    /// The optional parts of the ensayo report ("Incluir en el informe" in the preview window); all on by default.
+    /// The test data and the probetas table are always printed.
+    /// </summary>
+    public sealed class TestReportSections
+    {
+        /// <summary>"Dosificación por m³": the materials table next to the test data (fck, slump and a/c stay).</summary>
+        public bool Mix { get; set; } = true;
+
+        /// <summary>"Resumen por edad": minimum, average and % fck per age.</summary>
+        public bool Summary { get; set; } = true;
+
+        /// <summary>"Gráfico": the strength of each probeta by age, with the fck line.</summary>
+        public bool Chart { get; set; } = true;
+
+        public static TestReportSections All => new TestReportSections();
+    }
+
+    /// <summary>
     /// "Rotura a compresión simple de probetas cilíndricas de hormigón" (landscape): test data and mix design,
-    /// the probetas table, a summary by age with the strength chart, then the note and the stamp.
+    /// the probetas table, a summary by age with the strength chart, then the note and the stamp. The mix, the
+    /// summary and the chart can be left out (<see cref="TestReportSections"/>).
     /// </summary>
     public static class TestReport
     {
         public const string Title = "Rotura a compresión simple de probetas cilíndricas de hormigón";
 
-        public static Document Build(TestReportData data)
+        /// <param name="sections">What to include; null = everything.</param>
+        public static Document Build(TestReportData data, TestReportSections sections = null)
         {
+            sections = sections ?? TestReportSections.All;
             var test = data.Test;
             var layout = ReportLayout.Create(Title, data.Branding, landscape: true, data.PrintedOn, new[]
             {
@@ -41,43 +62,61 @@ namespace ProbetaControl.Services.Reports
                 "Fecha: " + AppCulture.FormatDate(test.TestDate),
             });
 
-            AddTestData(layout, data);
+            AddTestData(layout, data, sections.Mix);
             AddResults(layout, data);
-            AddSummary(layout, data);
+            AddSummary(layout, data, sections);
             layout.AddNoteAndStamp(data.Branding);
             return layout.Document;
         }
 
-        /// <summary>Client, provider, project and design on the left; the mix (materials and kg/m³) on the right.</summary>
-        private static void AddTestData(ReportLayout layout, TestReportData data)
+        /// <summary>
+        /// Client, provider, project and design on the left; the mix (materials and kg/m³) on the right. Without the
+        /// mix, the fields take the whole width in two columns.
+        /// </summary>
+        private static void AddTestData(ReportLayout layout, TestReportData data, bool withMix)
         {
             var test = data.Test;
             var design = data.Design;
-            var mixWidth = Math.Min(118, layout.ContentWidthMm * 0.45);
-            const double GapMm = 6;
-            var dataWidth = layout.ContentWidthMm - mixWidth - GapMm;
-
-            var outer = layout.Section.AddTable();
-            outer.AddColumn(Unit.FromMillimeter(dataWidth));
-            outer.AddColumn(Unit.FromMillimeter(GapMm));
-            outer.AddColumn(Unit.FromMillimeter(mixWidth));
-            outer.LeftPadding = outer.RightPadding = 0;
-            var row = outer.AddRow();
-
-            var fields = ReportLayout.AddFieldTable(row.Cells[0].Elements.AddTable(), 40, dataWidth - 40);
-            ReportLayout.AddField(fields,"Cliente", test.ClientName);
-            ReportLayout.AddField(fields,"Proveedor del hormigón", test.ConcreteProviderName);
-            ReportLayout.AddField(fields,"Proyecto / obra", test.ProjectName);
-            ReportLayout.AddField(fields,"Ubicación", test.Address);
-            ReportLayout.AddField(fields,"Dosificación", test.ConcreteDesignDescription);
-            ReportLayout.AddField(fields,"Resistencia de diseño (fck)",
-                string.Format(AppCulture.Display, "{0:#,##0.##} kg/cm²", test.ConcreteDesignFck));
-            ReportLayout.AddField(fields,"Slump de diseño", SlumpText(design?.Slump));
+            var fields = new List<(string Label, string Value)>
+            {
+                ("Cliente", test.ClientName),
+                ("Proveedor del hormigón", test.ConcreteProviderName),
+                ("Proyecto / obra", test.ProjectName),
+                ("Ubicación", test.Address),
+                ("Dosificación", test.ConcreteDesignDescription),
+                ("Resistencia de diseño (fck)", string.Format(AppCulture.Display, "{0:#,##0.##} kg/cm²", test.ConcreteDesignFck)),
+                ("Slump de diseño", SlumpText(design?.Slump)),
+            };
             var ratio = design?.WaterCementRatio;
             if (ratio.HasValue)
             {
-                ReportLayout.AddField(fields,"Relación agua/cemento", AppCulture.Number(ratio.Value, 2));
+                fields.Add(("Relación agua/cemento", AppCulture.Number(ratio.Value, 2)));
             }
+
+            const double GapMm = 6;
+            const double LabelMm = 40;
+            var outer = layout.Section.AddTable();
+            outer.LeftPadding = outer.RightPadding = 0;
+            if (!withMix)
+            {
+                var half = (layout.ContentWidthMm - GapMm) / 2;
+                outer.AddColumn(Unit.FromMillimeter(half));
+                outer.AddColumn(Unit.FromMillimeter(GapMm));
+                outer.AddColumn(Unit.FromMillimeter(half));
+                var columns = outer.AddRow();
+                var leftCount = (fields.Count + 1) / 2;
+                AddFields(columns.Cells[0], fields.Take(leftCount), LabelMm, half - LabelMm);
+                AddFields(columns.Cells[2], fields.Skip(leftCount), LabelMm, half - LabelMm);
+                return;
+            }
+
+            var mixWidth = Math.Min(118, layout.ContentWidthMm * 0.45);
+            var dataWidth = layout.ContentWidthMm - mixWidth - GapMm;
+            outer.AddColumn(Unit.FromMillimeter(dataWidth));
+            outer.AddColumn(Unit.FromMillimeter(GapMm));
+            outer.AddColumn(Unit.FromMillimeter(mixWidth));
+            var row = outer.AddRow();
+            AddFields(row.Cells[0], fields, LabelMm, dataWidth - LabelMm);
 
             var mixCell = row.Cells[2];
             var materials = design?.UsedMaterials ?? Array.Empty<ConcreteDesignMaterial>();
@@ -124,6 +163,15 @@ namespace ProbetaControl.Services.Reports
             total.Cells[0].MergeRight = 2;
             total.Cells[0].AddParagraph("Total");
             total.Cells[3].AddParagraph(AppCulture.Number(design.TotalKgPerM3, 0, 3));
+        }
+
+        private static void AddFields(Cell cell, IEnumerable<(string Label, string Value)> fields, double labelMm, double valueMm)
+        {
+            var table = ReportLayout.AddFieldTable(cell.Elements.AddTable(), labelMm, valueMm);
+            foreach (var (label, value) in fields)
+            {
+                ReportLayout.AddField(table, label, value);
+            }
         }
 
         private static void AddResults(ReportLayout layout, TestReportData data)
@@ -173,31 +221,68 @@ namespace ProbetaControl.Services.Reports
             }
         }
 
-        /// <summary>Averages per age (7, 14, 28 days…) next to the chart; kept on one page.</summary>
-        private static void AddSummary(ReportLayout layout, TestReportData data)
+        /// <summary>
+        /// Averages per age (7, 14, 28 days…) next to the chart, either of them alone ("Resistencia por edad" for
+        /// the chart only), or nothing when both are left out.
+        /// </summary>
+        private static void AddSummary(ReportLayout layout, TestReportData data, TestReportSections sections)
         {
+            if (!sections.Summary && !sections.Chart)
+            {
+                return;
+            }
+
             var tested = data.Specimens.Where(s => s.StrengthKgPerCm2.HasValue).ToList();
             if (tested.Count == 0)
             {
-                var pending = layout.Section.AddParagraph("Todavía no hay probetas rotas: el resumen y el gráfico aparecen con los primeros resultados.");
+                var what = !sections.Chart ? "el resumen aparece"
+                    : !sections.Summary ? "el gráfico aparece"
+                    : "el resumen y el gráfico aparecen";
+                var pending = layout.Section.AddParagraph($"Todavía no hay probetas rotas: {what} con los primeros resultados.");
                 pending.Style = "Small";
                 pending.Format.SpaceBefore = Unit.FromMillimeter(2);
                 return;
             }
 
-            layout.AddHeading("Resumen por edad");
+            layout.AddHeading(sections.Summary ? "Resumen por edad" : "Resistencia por edad");
             const double TableMm = 112;
             const double GapMm = 8;
-            var chartMm = Math.Min(140, layout.ContentWidthMm - TableMm - GapMm);
+            const double ChartHeightMm = 62;
+            var chartMm = Math.Min(140, layout.ContentWidthMm - (sections.Summary ? TableMm + GapMm : 0));
 
             var outer = layout.Section.AddTable();
             outer.LeftPadding = outer.RightPadding = 0;
-            outer.AddColumn(Unit.FromMillimeter(TableMm));
-            outer.AddColumn(Unit.FromMillimeter(GapMm));
-            outer.AddColumn(Unit.FromMillimeter(chartMm));
-            var row = outer.AddRow();
+            if (sections.Summary)
+            {
+                outer.AddColumn(Unit.FromMillimeter(TableMm));
+            }
 
+            if (sections.Summary && sections.Chart)
+            {
+                outer.AddColumn(Unit.FromMillimeter(GapMm));
+            }
+
+            if (sections.Chart)
+            {
+                outer.AddColumn(Unit.FromMillimeter(chartMm));
+            }
+
+            var row = outer.AddRow();
             var fck = data.Test.ConcreteDesignFck;
+            if (sections.Chart)
+            {
+                var chart = StrengthChart.RenderPng(tested.Select(s => (s.AgeDays, s.StrengthKgPerCm2.Value)).ToList(), fck, chartMm, ChartHeightMm);
+                var image = row.Cells[outer.Columns.Count - 1].AddParagraph().AddImage("base64:" + Convert.ToBase64String(chart));
+                image.LockAspectRatio = false;
+                image.Width = Unit.FromMillimeter(chartMm);
+                image.Height = Unit.FromMillimeter(ChartHeightMm);
+            }
+
+            if (!sections.Summary)
+            {
+                return;
+            }
+
             var byAge = row.Cells[0].Elements.AddTable();
             byAge.Style = "TableText";
             byAge.Borders.Color = ReportLayout.Rule;
@@ -234,12 +319,6 @@ namespace ProbetaControl.Services.Reports
                 "Probetas rotas: {0:#,##0} de {1:#,##0}.", tested.Count, data.Specimens.Count));
             counts.Style = "Small";
             counts.Format.SpaceBefore = Unit.FromPoint(4);
-
-            var chart = StrengthChart.RenderPng(tested.Select(s => (s.AgeDays, s.StrengthKgPerCm2.Value)).ToList(), fck, chartMm, 62);
-            var image = row.Cells[2].AddParagraph().AddImage("base64:" + Convert.ToBase64String(chart));
-            image.LockAspectRatio = false;
-            image.Width = Unit.FromMillimeter(chartMm);
-            image.Height = Unit.FromMillimeter(62);
         }
 
         /// <summary>"8 ± 1 cm" (legacy tolerance rule), "—" without a slump.</summary>

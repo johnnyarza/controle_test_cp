@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md).
 
-_Last updated: 2026-11-20 (eye button on password fields; deterministic QR label tests; new probetas filter panel on the ensayo page)._
+_Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview: mix, summary by age and chart can be left out)._
 
 ## Status
 
@@ -76,7 +76,12 @@ _Last updated: 2026-11-20 (eye button on password fields; deterministic QR label
    the mix (materials, providers, kg/m³, total); the probetas table (heading repeated on each page, "—" for
    unbroken); summary by age (count, minimum, average, % fck) beside the strength-vs-age chart; note and
    stamp at the end; lab address in the footer. It prints what the page's filter shows, never archived
-   probetas. Configuración → "Datos del informe" (administrators): lab name, footer, note, paper A4 / Carta,
+   probetas. "Incluir en el informe" (2026-12-05, layout A on canvas https://claude.ai/artifact/9Qytr5CmUzMartaEGQvZNA):
+   a row of checkboxes under the preview toolbar ("Dosificación por m³", "Resumen por edad", "Gráfico"; `ReportOption`,
+   `TestReportSections`) lays the report out again when one changes; without the mix the test data takes two
+   columns, the chart alone is headed "Resistencia por edad", fck / slump / a/c always stay. The choice is kept
+   per Windows user in local.ini (`TestReportHidden`, the parts left out). Excel still exports everything.
+   Configuración → "Datos del informe" (administrators): lab name, footer, note, paper A4 / Carta,
    stored in `AppSettings` (script 012, starting with the legacy text).
 2. Done (awaiting review): report by client and the list reports. Every list page has a print button
    (`ListPageViewModel.SupportsPrint` / `Print`, Ctrl+P). Clientes, Proveedores, Materiales and Dosificaciones:

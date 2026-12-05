@@ -43,13 +43,21 @@ namespace ProbetaControl.ViewModels.Reports
 
         /// <param name="title">Window title and print job name, e.g. "Informe del ensayo Nº 12".</param>
         /// <param name="suggestedFileName">For "Guardar PDF…", without extension.</param>
-        /// <param name="build">Reads the data and lays out the report (runs once, when the window opens).</param>
-        public ReportPreviewViewModel(string title, string suggestedFileName, Func<CancellationToken, Task<Document>> build, IDialogService dialogs)
+        /// <param name="build">Reads the data and lays out the report: when the window opens, and again when an option changes.</param>
+        /// <param name="options">"Incluir en el informe" checkboxes the build reads (none: no options row).</param>
+        public ReportPreviewViewModel(string title, string suggestedFileName, Func<CancellationToken, Task<Document>> build, IDialogService dialogs,
+            IReadOnlyList<ReportOption> options = null)
         {
             Title = title;
             SuggestedFileName = SafeFileName(suggestedFileName);
             _build = build;
             _dialogs = dialogs;
+            Options = options ?? Array.Empty<ReportOption>();
+            foreach (var option in Options)
+            {
+                option.Changed += (s, e) => Rebuild();
+            }
+
             PrintCommand = new AsyncRelayCommand(PrintAsync, () => _isReady && !IsBusy);
             SavePdfCommand = new AsyncRelayCommand(SavePdfAsync, () => _isReady && !IsBusy);
             ZoomInCommand = new RelayCommand(() => Zoom = ZoomSteps.First(z => z > Zoom), () => Zoom < ZoomSteps.Last());
@@ -63,6 +71,14 @@ namespace ProbetaControl.ViewModels.Reports
         public string SuggestedFileName { get; }
 
         public ObservableCollection<ReportPageViewModel> Pages { get; } = new ObservableCollection<ReportPageViewModel>();
+
+        /// <summary>The "Incluir en el informe" row (hidden when empty); disabled while busy, so builds never overlap.</summary>
+        public IReadOnlyList<ReportOption> Options { get; }
+
+        public bool HasOptions => Options.Count > 0;
+
+        /// <summary>The last build (first one or after an option changed), so tests can wait for it.</summary>
+        internal Task Loading { get; private set; } = Task.CompletedTask;
 
         public int PageCount => Pages.Count;
 
@@ -133,16 +149,35 @@ namespace ProbetaControl.ViewModels.Reports
         /// <summary>For tests and "Guardar PDF…": the laid-out report (null until ready).</summary>
         internal ReportRenderer Renderer => _renderer;
 
-        public override async Task InitializeAsync()
+        public override Task InitializeAsync() => Loading = LoadAsync(fitWidth: true);
+
+        /// <summary>An option changed: lay the report out again, keeping the zoom.</summary>
+        private void Rebuild()
         {
+            if (!_closed.IsCancellationRequested)
+            {
+                Loading = LoadAsync(fitWidth: false);
+            }
+        }
+
+        private async Task LoadAsync(bool fitWidth)
+        {
+            IsReady = false;
             IsPreparing = true;
+            _cache.Clear();
+            Pages.Clear();
+            _renderer = null;
+            OnPropertyChanged(nameof(PageCount));
+            OnPropertyChanged(nameof(PageCountText));
+
+            ReportRenderer renderer = null;
             bool ok;
             try
             {
                 ok = await RunAsync(async () =>
                 {
                     var document = await _build(_closed.Token);
-                    _renderer = await Task.Run(() => new ReportRenderer(document), _closed.Token);
+                    renderer = await Task.Run(() => new ReportRenderer(document), _closed.Token);
                 });
             }
             catch (OperationCanceledException)
@@ -154,20 +189,24 @@ namespace ProbetaControl.ViewModels.Reports
                 IsPreparing = false;
             }
 
-            if (!ok || _renderer == null)
+            if (!ok || renderer == null)
             {
                 return;
             }
 
-            for (var page = 1; page <= _renderer.PageCount; page++)
+            _renderer = renderer;
+            for (var page = 1; page <= renderer.PageCount; page++)
             {
-                Pages.Add(new ReportPageViewModel(this, page, _renderer.PageSize(page), Zoom));
+                Pages.Add(new ReportPageViewModel(this, page, renderer.PageSize(page), Zoom));
             }
 
             OnPropertyChanged(nameof(PageCount));
             OnPropertyChanged(nameof(PageCountText));
             IsReady = true;
-            FitWidth();
+            if (fitWidth)
+            {
+                FitWidth();
+            }
         }
 
         /// <summary>The window closed: stop drawing pages.</summary>
@@ -182,10 +221,18 @@ namespace ProbetaControl.ViewModels.Reports
         {
             // About twice the screen's pixels: small text stays crisp, and WPF scales the image down smoothly.
             var dpi = Math.Max(110, Math.Min(260, 96 * zoom / 100.0 * 1.8));
+
+            // A page of a report replaced by a rebuild (or not built yet) is not drawn.
+            var renderer = _renderer;
+            if (renderer == null || !Pages.Contains(page))
+            {
+                throw new OperationCanceledException();
+            }
+
             var image = await Task.Run(() =>
             {
                 _closed.Token.ThrowIfCancellationRequested();
-                using (var bitmap = _renderer.RenderPage(page.Number, dpi))
+                using (var bitmap = renderer.RenderPage(page.Number, dpi))
                 {
                     return ToImageSource(bitmap);
                 }

@@ -334,13 +334,26 @@ namespace ProbetaControl.ViewModels.CompressionTests
                 ct => _services.Reports.BuildLabelsAsync(TestId, filter, onlyUntested, start, ct), _dialogs));
         }
 
-        /// <summary>The report prints what the grid shows (same filter), never archived probetas; data is read fresh.</summary>
+        /// <summary>
+        /// The report prints what the grid shows (same filter), never archived probetas; data is read fresh. The
+        /// preview's "Incluir en el informe" boxes start as last time on this PC and are remembered when changed.
+        /// </summary>
         private void Print()
         {
             var filter = _filter;
             var title = $"Informe del ensayo Nº {TestId}";
+            var last = Services.LocalSettings.TestReportSections;
+            var mix = new Reports.ReportOption("Dosificación por m³", "Materiales, proveedores y kg/m³, a la derecha de los datos del ensayo", last.Mix);
+            var summary = new Reports.ReportOption("Resumen por edad", "Resistencia mínima, media y % fck de cada edad", last.Summary);
+            var chart = new Reports.ReportOption("Gráfico", "Resistencia de cada probeta por edad, con la línea del fck", last.Chart);
             _dialogs.Show(new Reports.ReportPreviewViewModel(title, Services.Reports.ReportService.TestFileName(Test),
-                ct => _services.Reports.BuildTestReportAsync(TestId, filter, ct), _dialogs));
+                ct =>
+                {
+                    var sections = new Services.Reports.TestReportSections { Mix = mix.IsChecked, Summary = summary.IsChecked, Chart = chart.IsChecked };
+                    Services.LocalSettings.TestReportSections = sections;
+                    return _services.Reports.BuildTestReportAsync(TestId, filter, sections, ct);
+                },
+                _dialogs, new[] { mix, summary, chart }));
         }
 
         /// <summary>
