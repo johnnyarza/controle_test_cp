@@ -6,6 +6,7 @@ The new Probeta Control: a WPF app on .NET Framework 4.8, delivered as one `Prob
 - [docs/decisions.md](docs/decisions.md): decisions and why
 - [docs/conventions.md](docs/conventions.md): glossary, how screens are built, pitfalls, performance
 - [docs/help-notes.md](docs/help-notes.md): built-in help topics and pending help updates
+- [docs/deployment.md](docs/deployment.md): step by step, office server, PCs, data import, switch day
 
 ## Folders
 

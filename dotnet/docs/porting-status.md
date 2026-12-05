@@ -5,7 +5,7 @@ in `dotnet/`, on branch `csharp-port`. The Java code stays untouched until the C
 and is signed off.
 
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
-[development setup](../README.md) · [help topics](help-notes.md).
+[development setup](../README.md) · [help topics](help-notes.md) · [putting it into service](deployment.md).
 
 _Last updated: 2026-12-05 (phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
 
