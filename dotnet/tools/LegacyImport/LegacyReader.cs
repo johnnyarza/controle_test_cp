@@ -114,7 +114,10 @@ namespace ProbetaControl.LegacyImport
         public Dictionary<string, long> NextIds { get; set; } = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>Reads cp_db in a read-only session: even with root, MySQL refuses any write to it.</summary>
+    /// <summary>
+    /// Reads cp_db in a read-only session (even with root, MySQL refuses any write to it), all tables from one
+    /// consistent snapshot, so the old program may keep working meanwhile.
+    /// </summary>
     public static class LegacyReader
     {
         public static async Task<LegacyData> ReadAsync(string connectionString)
@@ -134,6 +137,11 @@ namespace ProbetaControl.LegacyImport
                 {
                     // Older servers have no cache (and no such variable).
                 }
+
+                // One consistent snapshot: during the trial phase the old program keeps saving, and an ensayo and its
+                // probetas must be read as they were at one moment.
+                await connection.ExecuteAsync("SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+                await connection.ExecuteAsync("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
 
                 var data = new LegacyData
                 {
@@ -195,6 +203,7 @@ namespace ProbetaControl.LegacyImport
                     data.NextIds[table] = value ?? 1;
                 }
 
+                await connection.ExecuteAsync("COMMIT");
                 return data;
             }
         }

@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md).
 
-_Last updated: 2026-12-05 (phases 5 and 6 reviewed; "Incluir en el informe" in the ensayo report preview; help page brought up to date)._
+_Last updated: 2026-12-05 (phases 5 and 6 reviewed; LegacyImport --replace / --final for a trial phase next to the old program)._
 
 ## Status
 
@@ -19,7 +19,7 @@ _Last updated: 2026-12-05 (phases 5 and 6 reviewed; "Incluir en el informe" in t
 | 4 | Screens, in six groups (review after each) | Done |
 | 5 | PDF reports (PDFsharp), Excel export (ClosedXML), QR labels (QRCoder), in four groups | Done (reviewed 2026-12-05) |
 | 6 | Built-in help (`Help/ayuda.html`), opened by "?" / F1. Topics: [help-notes.md](help-notes.md) | Done (reviewed 2026-12-05; pending help lines applied the same day) |
-| 7 | One-off import of the legacy `cp_db` data | Done (tool tested; the real import runs on switch day) |
+| 7 | Import of the legacy `cp_db` data | Done (tool tested; refreshable during a trial phase with `--replace`; the last import runs on switch day with `--final`) |
 | 8 | Inno Setup 7 installer (with .NET 4.8 offline installer) | To do |
 | 9 | Phone page from the label's QR (ASP.NET Core): probeta data + photos, same users; photos also from the desktop probeta edit dialog ([decisions](decisions.md)) | Not in v1. Done: database (script 014) and the desktop photo panel in the probeta dialog |
 | 10 | Release check (tests, 100–150 % scaling), retire the Java code | To do |
@@ -133,8 +133,8 @@ page's script in the real web control (IE11 mode, topics, search, layout).
 Decided with the user on 2026-11-15:
 
 - A command-line tool (`dotnet/tools/LegacyImport`, like DemoSeed) reads a copy of `cp_db` and writes through the
-  program's services (audit rows, `PublicCode` for every probeta). It refuses a database that already has data and
-  writes a report of what it imported and what it couldn't, with reasons.
+  program's services (audit rows, `PublicCode` for every probeta). It refuses a database that already has data
+  (unless `--replace`, below) and writes a report of what it imported and what it couldn't, with reasons.
 - The source is a dump of the office server's `cp_db`, provided by the user. It holds real client data and the repo
   is public: it stays outside the repository and is loaded into a local scratch database, never the office server.
 - Keep the legacy ensayo and probeta numbers, so printed reports and labels still match.
@@ -144,20 +144,37 @@ Decided with the user on 2026-11-15:
 - Source: root is fine (the tool opens `cp_db` in a read-only session, so MySQL refuses any write); target:
   `specimen_admin` (needed for `ALTER TABLE … AUTO_INCREMENT`). Passwords are asked for, never saved.
 - The next number of every table is set from `cp_db`'s own counter (`information_schema.TABLES.AUTO_INCREMENT`), so
-  numbers of deleted legacy rows are never handed out again. Done before the data goes in (ALTER commits by itself);
-  the data is one transaction, checked before the commit.
+  numbers of deleted legacy rows are never handed out again. The data is one transaction, checked before the
+  commit; the counters are set right after it (ALTER commits by itself), then checked.
+- `cp_db` is read in one consistent snapshot (`START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY`), so the old
+  program can keep working during the trial phase.
 - More gaps found in the schema and handled the same way (all listed in the report): ensayo without provider → the
   client; without date → first mold date of its probetas (left out if none); probeta with neither rupture date nor
   age → left out; dosificación without fck → 0; repeated or missing material in a slot → row dropped.
 
-How to run (switch day, on the office server; to test, point `--source-db` at a local copy of the dump):
+**Trial phase (decided 2026-12-05, option 1):** the new program runs in the office on the database it will use in
+production while the old one stays the official record (official reports and labels come from the old program;
+what is typed in the new one is practice, and its numbers, labels and photos are thrown away at the next refresh).
+`--replace` deletes the new database's clients, providers, materials, dosificaciones, ensayos, probetas, photos and
+their audit rows in the import's own transaction and imports `cp_db` again; users, report texts, logo, stamp and
+label settings stay, so no PC needs reconfiguring. Next numbers come back down to the legacy ones. On switch day
+everyone closes the old program and the last replace runs with `--final`: it stores `LegacyImportFinal` (date) in
+`AppSettings`, and from then on the tool refuses to import into or replace that database. Corrections (material
+types, empty dosificaciones) are best made in the old program, so each import brings them in already right.
+
+How to run (on the office server; to test, point `--source-db` at a local copy of the dump). `--replace` and
+`--final` ask to type the database name; nobody may use the new program meanwhile; take a `mysqldump` first:
 
 ```
-dotnet run --project dotnet/tools/LegacyImport -- --check --source-db cp_db     (report only, nothing saved)
-dotnet run --project dotnet/tools/LegacyImport -- --source-db cp_db             (the import)
+dotnet run --project dotnet/tools/LegacyImport -- --check --source-db cp_db               (report only, nothing saved)
+dotnet run --project dotnet/tools/LegacyImport -- --source-db cp_db                       (first import, empty database)
+dotnet run --project dotnet/tools/LegacyImport -- --check --replace --source-db cp_db     (what a refresh would remove)
+dotnet run --project dotnet/tools/LegacyImport -- --replace --source-db cp_db             (refresh during the trial)
+dotnet run --project dotnet/tools/LegacyImport -- --replace --final --source-db cp_db     (switch day)
 ```
 
-Options: `--source-host/-port/-db/-user`, `--target-host/-port/-db/-user`, `--report file` (default `import-report.txt`).
+Options: `--check`, `--replace`, `--final`, `--source-host/-port/-db/-user`, `--target-host/-port/-db/-user`,
+`--report file` (default `import-report.txt`).
 Tests: `tests/ProbetaControl.Tests/Import` build a small legacy database with the awkward rows and import it end to end.
 
 **For phase 8:** the office server needs the new database's MySQL accounts (`specimen_app`, `specimen_admin`) created with

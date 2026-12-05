@@ -92,4 +92,10 @@ Decisions taken while porting Probeta Control to C# / WPF, and why. Status: [por
   Changes are saved at once, not with "Guardar", so they work on a locked ensayo (any user) and on a fully read-only
   probeta; a new probeta gets photos once saved. The phone's EXIF orientation is applied before resizing; PNG and
   pasted images are stored as JPEG; "Descargar" saves the photo shown as "Probeta 2297 - foto 1.jpg".
+- **Trial phase next to the old program** (decided 2026-12-05). Data typed in both programs is never merged: both
+  would hand out the same ensayo and probeta numbers. The old program stays the official record; the new one runs on
+  its production database filled from `cp_db`, refreshed whenever wanted with `LegacyImport --replace` (deletes the
+  data, photos and their audit rows, keeps users and settings, imports again). On switch day the last refresh runs with
+  `--final`, which marks the database as production for good (`AppSettings.LegacyImportFinal`). Procedure in
+  [porting-status.md](porting-status.md), phase 7.
 

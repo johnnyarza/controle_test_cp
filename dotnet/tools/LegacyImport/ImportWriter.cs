@@ -20,46 +20,90 @@ namespace ProbetaControl.LegacyImport
         }
     }
 
+    /// <summary>How the import treats the new database.</summary>
+    public sealed class ImportMode
+    {
+        /// <summary>False = check only: everything is written and checked, then rolled back.</summary>
+        public bool Commit { get; set; }
+
+        /// <summary>
+        /// Trial phase: the new database may already hold data (a previous import plus what testers typed). It is
+        /// removed in the same transaction and imported again; users and shared settings (report texts, logo, stamp,
+        /// labels) stay.
+        /// </summary>
+        public bool Replace { get; set; }
+
+        /// <summary>Switch day: marks the database as production, so it is never replaced or imported into again.</summary>
+        public bool Final { get; set; }
+    }
+
+    /// <summary>What a replace removed: rows per table, in the order they were deleted.</summary>
+    public sealed class ImportWriteResult
+    {
+        public List<(string Table, long Rows)> Removed { get; } = new List<(string Table, long Rows)>();
+
+        public long UsersKept { get; set; }
+    }
+
     /// <summary>
-    /// Writes an <see cref="ImportPlan"/> into an empty new database with the original numbers, in one transaction,
-    /// with an audit row per record (machine "IMPORTACION cp_db", user admin). Needs an account with structure rights
-    /// (specimen_admin): the next numbers are set with ALTER TABLE before the data goes in, so a new record never gets
-    /// a legacy number, deleted ones included.
+    /// Writes an <see cref="ImportPlan"/> into the new database with the original numbers, in one transaction, with an
+    /// audit row per record (machine "IMPORTACION cp_db", user admin). The database must be empty, unless
+    /// <see cref="ImportMode.Replace"/> (trial phase): then its data, photos and their audit rows are deleted in the
+    /// same transaction first. Needs an account with structure rights (specimen_admin): after the commit, the next
+    /// numbers are set with ALTER TABLE, so a new record never gets a legacy number, deleted ones included.
     /// </summary>
     public static class ImportWriter
     {
         public const string MachineName = "IMPORTACION cp_db";
 
+        /// <summary>AppSettings key written by a final import ("2026-12-05 14:30"); while it exists nothing is imported.</summary>
+        public const string FinalKey = "LegacyImportFinal";
+
         private static readonly string[] DataTables = { "Clients", "Providers", "Materials", "ConcreteDesigns", "CompressionTests", "Specimens" };
 
-        /// <param name="commit">False = check only: everything is written and checked, then rolled back.</param>
-        public static async Task WriteAsync(string targetConnectionString, ImportPlan plan, bool commit)
+        /// <summary>What a replace deletes, children first (foreign keys).</summary>
+        private static readonly string[] ReplacedTables =
         {
+            "SpecimenPhotos", "Specimens", "CompressionTests", "ConcreteDesignMaterials", "ConcreteDesigns", "Materials", "Providers", "Clients",
+        };
+
+        /// <summary>Audit rows of the replaced data: their record numbers would point at imported records.</summary>
+        private static readonly string[] AuditedTables =
+        {
+            "SpecimenPhotos", "Specimens", "CompressionTests", "ConcreteDesigns", "Materials", "Providers", "Clients",
+        };
+
+        public static async Task<ImportWriteResult> WriteAsync(string targetConnectionString, ImportPlan plan, ImportMode mode)
+        {
+            var result = new ImportWriteResult();
             using (var connection = new MySqlConnection(targetConnectionString))
             {
                 await connection.OpenAsync();
-                await CheckTargetAsync(connection, targetConnectionString);
+                await CheckTargetAsync(connection, targetConnectionString, mode);
 
                 var admin = await connection.QuerySingleOrDefaultAsync<User>("SELECT Id, UserName, Role FROM Users WHERE UserName = 'admin'")
                     ?? throw new ImportException("La base de datos nueva no tiene el usuario admin.");
                 var audit = new AppSession(MachineName);
                 audit.SignIn(admin);
-
-                // ALTER commits on its own, so it runs first, on the still empty tables. Explicit numbers inserted
-                // later never lower the counter. A check run leaves the counters alone.
-                if (commit)
-                {
-                    foreach (var pair in plan.NextIds)
-                    {
-                        await connection.ExecuteAsync($"ALTER TABLE {pair.Key} AUTO_INCREMENT = {pair.Value}");
-                    }
-                }
+                result.UsersKept = await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM Users");
 
                 using (var transaction = await connection.BeginTransactionAsync())
                 {
+                    if (mode.Replace)
+                    {
+                        await RemoveTrialDataAsync(connection, transaction, result);
+                    }
+
                     await InsertAllAsync(connection, transaction, plan, audit);
                     await VerifyAsync(connection, transaction, plan);
-                    if (commit)
+                    if (mode.Final)
+                    {
+                        await connection.ExecuteAsync("INSERT INTO AppSettings (SettingKey, TextValue) VALUES (@key, @value)",
+                            new { key = FinalKey, value = DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) },
+                            transaction);
+                    }
+
+                    if (mode.Commit)
                     {
                         await transaction.CommitAsync();
                     }
@@ -69,14 +113,23 @@ namespace ProbetaControl.LegacyImport
                     }
                 }
 
-                if (commit)
+                // ALTER commits on its own, so it runs after the data is in (on a replaced database the old rows are
+                // gone by then, so the counters can come down to the legacy ones). A check run leaves them alone.
+                if (mode.Commit)
                 {
+                    foreach (var pair in plan.NextIds)
+                    {
+                        await connection.ExecuteAsync($"ALTER TABLE {pair.Key} AUTO_INCREMENT = {pair.Value}");
+                    }
+
                     await VerifyNextIdsAsync(connection, plan);
                 }
             }
+
+            return result;
         }
 
-        private static async Task CheckTargetAsync(MySqlConnection connection, string connectionString)
+        private static async Task CheckTargetAsync(MySqlConnection connection, string connectionString, ImportMode mode)
         {
             var version = await new SchemaMigrator(connectionString).GetCurrentVersionAsync();
             if (version != SchemaInfo.RequiredVersion)
@@ -85,14 +138,38 @@ namespace ProbetaControl.LegacyImport
                     $"{SchemaInfo.RequiredVersion}. Actualícela primero con el programa (\"Actualizar base de datos\").");
             }
 
+            var final = await connection.ExecuteScalarAsync<string>("SELECT TextValue FROM AppSettings WHERE SettingKey = @key", new { key = FinalKey });
+            if (final != null)
+            {
+                throw new ImportException($"Esta base de datos ya recibió la importación final ({final}): es la de producción y " +
+                    "no se reemplaza ni se vuelve a importar.");
+            }
+
+            if (mode.Replace)
+            {
+                return;
+            }
+
             foreach (var table in DataTables)
             {
                 if (await connection.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM {table}") > 0)
                 {
-                    throw new ImportException($"La base de datos nueva ya tiene datos ({table}). La importación solo se hace " +
-                        "una vez, en una base de datos vacía.");
+                    throw new ImportException($"La base de datos nueva ya tiene datos ({table}). La importación se hace en una base " +
+                        "de datos vacía; para reemplazar los datos de la fase de prueba use --replace.");
                 }
             }
+        }
+
+        /// <summary>Deletes the trial data (and its audit rows) inside the import's transaction; users and settings stay.</summary>
+        private static async Task RemoveTrialDataAsync(MySqlConnection c, MySqlTransaction t, ImportWriteResult result)
+        {
+            foreach (var table in ReplacedTables)
+            {
+                result.Removed.Add((table, await c.ExecuteAsync($"DELETE FROM {table}", transaction: t)));
+            }
+
+            result.Removed.Add(("AuditLog", await c.ExecuteAsync("DELETE FROM AuditLog WHERE TableName IN @tables",
+                new { tables = AuditedTables }, t)));
         }
 
         private static async Task InsertAllAsync(MySqlConnection c, MySqlTransaction t, ImportPlan plan, AppSession audit)
