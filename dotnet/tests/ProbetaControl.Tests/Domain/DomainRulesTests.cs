@@ -243,6 +243,36 @@ namespace ProbetaControl.Tests.Domain
         }
 
         [Test]
+        public void Installed_copies_keep_the_config_in_programdata_and_a_config_next_to_the_exe_wins()
+        {
+            var exeFolder = Path.Combine(Path.GetTempPath(), "probeta-exe-" + Guid.NewGuid().ToString("N"));
+            var shared = Path.Combine(Path.GetTempPath(), "probeta-shared-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(exeFolder);
+            try
+            {
+                var installed = ConfigStore.DefaultPath(exeFolder, shared);
+                Assert.That(installed, Is.EqualTo(Path.Combine(shared, ConfigStore.FileName)));
+
+                // The shared folder is created on the first save.
+                new ConfigStore(installed).Save(new ConnectionSettings { Host = "servidor", UserName = "u", Password = "p" });
+                Assert.That(new ConfigStore(installed).Load().Host, Is.EqualTo("servidor"));
+
+                File.WriteAllText(Path.Combine(exeFolder, ConfigStore.FileName), "<ProbetaControl />");
+                Assert.That(ConfigStore.DefaultPath(exeFolder, shared), Is.EqualTo(Path.Combine(exeFolder, ConfigStore.FileName)),
+                    "development, demo and portable copies");
+                Assert.That(ConfigStore.SharedFolder, Does.EndWith(@"\ProbetaControl"));
+            }
+            finally
+            {
+                Directory.Delete(exeFolder, true);
+                if (Directory.Exists(shared))
+                {
+                    Directory.Delete(shared, true);
+                }
+            }
+        }
+
+        [Test]
         public void Damaged_file_gives_a_spanish_message()
         {
             File.WriteAllText(_path, "<ProbetaControl version=\"1\"><Protected>AAAA</Protected></ProbetaControl>");

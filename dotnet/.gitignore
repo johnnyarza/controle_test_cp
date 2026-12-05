@@ -14,3 +14,7 @@ demo-app/
 
 # WPF temporary projects left by interrupted builds
 *_wpftmp.csproj
+
+# Installer build: .NET offline installer (downloaded by build-installer.ps1) and the built setups
+installer/redist/
+installer/output/

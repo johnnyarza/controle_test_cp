@@ -82,7 +82,7 @@
             </StackPanel>
 
             <TextBlock Style="{StaticResource MutedText}" FontSize="{StaticResource FontSize.Small}" Margin="0,0,0,12"
-                       Text="Se guarda cifrada para este equipo en ProbetaControl.config, junto al programa." />
+                       Text="Se guarda cifrada para este equipo, en C:\ProgramData\ProbetaControl." />
 
             <ProgressBar IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,12"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />

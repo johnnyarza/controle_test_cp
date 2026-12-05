@@ -13,7 +13,8 @@ The new Probeta Control: a WPF app on .NET Framework 4.8, delivered as one `Prob
 |---|---|
 | `src/ProbetaControl` | The program (Data, Models, Services, ViewModels, Views, Themes, Help, Database/Scripts) |
 | `tests/ProbetaControl.Tests` | NUnit tests; database tests run in throwaway `probeta_test_*` databases |
-| `database` | `setup` (development MySQL accounts), `demo` (demo database and its public credentials) |
+| `database` | `setup` (development and production MySQL accounts), `demo` (demo database and its public credentials) |
+| `installer` | Inno Setup 7 script and `build-installer.ps1` (output and the .NET installer are git-ignored) |
 | `tools` | `DemoSeed` (fills the demo database), `LegacyImport` (one-off cp_db import), UI-automation and icon scripts |
 | `demo-app` | Git-ignored copy of the program connected to the demo database |
 
@@ -45,3 +46,12 @@ The new Probeta Control: a WPF app on .NET Framework 4.8, delivered as one `Prob
 - **Eclipse files:** `.vscode/settings.json` stops the Java extension from rewriting `.project`,
   `.classpath` and `.settings/`. If they show up as modified, restore them; don't commit them.
 
+
+## Installer and production setup
+- **Installer:** `powershell -ExecutionPolicy Bypass -File dotnet\installer\build-installer.ps1` (needs Inno Setup 7:
+  `winget install JRSoftware.InnoSetup.7`) gives `dotnet/installer/output/ProbetaControl-Setup-<version>.exe`, with
+  the .NET Framework 4.8 offline installer inside. Raise `<Version>` in `ProbetaControl.csproj` before a release.
+- **Office server:** create the database and accounts with `dotnet/database/setup/create-production-accounts.sql`
+  (on a copy with the real passwords; never commit them). Details: [porting-status.md](docs/porting-status.md), phase 8.
+- **Connection file:** an installed copy keeps it in `C:\ProgramData\ProbetaControl\ProbetaControl.config`; a
+  `ProbetaControl.config` next to the exe (development, `demo-app`) takes precedence.

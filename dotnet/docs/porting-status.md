@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md).
 
-_Last updated: 2026-12-05 (phases 5 and 6 reviewed; LegacyImport --replace / --final for a trial phase next to the old program)._
+_Last updated: 2026-12-05 (phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
 
 ## Status
 
@@ -20,7 +20,7 @@ _Last updated: 2026-12-05 (phases 5 and 6 reviewed; LegacyImport --replace / --f
 | 5 | PDF reports (PDFsharp), Excel export (ClosedXML), QR labels (QRCoder), in four groups | Done (reviewed 2026-12-05) |
 | 6 | Built-in help (`Help/ayuda.html`), opened by "?" / F1. Topics: [help-notes.md](help-notes.md) | Done (reviewed 2026-12-05; pending help lines applied the same day) |
 | 7 | Import of the legacy `cp_db` data | Done (tool tested; refreshable during a trial phase with `--replace`; the last import runs on switch day with `--final`) |
-| 8 | Inno Setup 7 installer (with .NET 4.8 offline installer) | To do |
+| 8 | Inno Setup 7 installer (with .NET 4.8 offline installer), production MySQL accounts script | Done (installed and uninstalled on the development PC; to review) |
 | 9 | Phone page from the label's QR (ASP.NET Core): probeta data + photos, same users; photos also from the desktop probeta edit dialog ([decisions](decisions.md)) | Not in v1. Done: database (script 014) and the desktop photo panel in the probeta dialog |
 | 10 | Release check (tests, 100–150 % scaling), retire the Java code | To do |
 
@@ -177,10 +177,36 @@ Options: `--check`, `--replace`, `--final`, `--source-host/-port/-db/-user`, `--
 `--report file` (default `import-report.txt`).
 Tests: `tests/ProbetaControl.Tests/Import` build a small legacy database with the awkward rows and import it end to end.
 
-**For phase 8:** the office server needs the new database's MySQL accounts (`specimen_app`, `specimen_admin`) created with
-real passwords: a setup script for production (today only `database/setup/create-dev-accounts.sql` exists).
+The office server's MySQL accounts are created with `database/setup/create-production-accounts.sql` (phase 8).
 
 Test run with the office dump of 28/02/2026 (2026-11-15): everything imports (139 clients, 28 providers, 46 materials,
 90 dosificaciones, 396 ensayos, 2,190 probetas), next numbers 402 (ensayos) and 2297 (probetas), in about 8 s. Left
 for the switch day: 2 materials typed "Otro" (Paver, "0") and 14 dosificaciones without materials (all at 0 kg/m³ in
 the legacy data) to fix by hand afterwards. The real import runs on the office server with the latest data.
+
+### Phase 8: installer and production setup
+
+Decided with the user on 2026-12-05: the connection file moves to ProgramData; Inno Setup 7; the .NET Framework 4.8
+offline installer goes inside the setup (some lab PCs are old, maybe without it, maybe without internet).
+
+- **Build:** `powershell -ExecutionPolicy Bypass -File dotnet\installer\build-installer.ps1` compiles Release, runs
+  `--selftest`, downloads `ndp48-x86-x64-allos-enu.exe` once to `installer/redist` (git-ignored, Microsoft
+  signature checked) and compiles `installer/ProbetaControl.iss` with ISCC (Inno Setup 7: `winget install
+  JRSoftware.InnoSetup.7`). Result: `installer/output/ProbetaControl-Setup-<version>.exe` (git-ignored, about 125 MB
+  with .NET inside). The version comes from `<Version>` in `ProbetaControl.csproj` (1.0.0): raise it before a release.
+- **What the setup does:** needs an administrator; installs `ProbetaControl.exe` in `C:\Program Files\Probeta Control`
+  (64-bit folder on 64-bit Windows), Start-menu shortcut, optional desktop shortcut, Spanish wizard. If .NET 4.8 is
+  missing it runs Microsoft's installer first (restart offered at the end when .NET asks for one). It creates
+  `C:\ProgramData\ProbetaControl`, writable by the PC's users. Running a newer setup updates in place (same AppId,
+  a running copy is closed first); uninstalling leaves the ProgramData folder, so a reinstall keeps the connection.
+- **Connection file:** `ProbetaControl.config` next to the exe still wins if it exists (development, demo-app,
+  a copy run from a USB stick); otherwise `C:\ProgramData\ProbetaControl\ProbetaControl.config` (`ConfigStore`).
+- **Production accounts:** `database/setup/create-production-accounts.sql` (root, once, on a copy with the real
+  passwords and the lab's subnet): database `probeta_control`, `specimen_app` and `specimen_admin` from the lab
+  network and from the server itself. Then on the first PC: connection, "Actualizar base de datos" with
+  `specimen_admin`, sign in as admin / admin.
+- **Tested 2026-12-05 on the development PC** (Windows 10, .NET 4.8.1): silent install, exe 1.0.0.0, shortcuts,
+  uninstall entry, ProgramData permissions; the program, started without administrator rights, saved its
+  connection in ProgramData and reached the login; reinstall kept the connection; uninstall removed the program and
+  kept ProgramData. **Not tested:** the .NET 4.8 install on a PC without it (no such PC or VM here); try the setup
+  on one of the lab's oldest PCs before the switch.

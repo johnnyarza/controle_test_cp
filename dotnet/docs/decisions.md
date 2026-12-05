@@ -2,8 +2,11 @@
 
 Decisions taken while porting Probeta Control to C# / WPF, and why. Status: [porting-status.md](porting-status.md).
 
-- One `ProbetaControl.exe` (WPF, net48, Costura.Fody); config `ProbetaControl.config` next to the exe,
-  encrypted with DPAPI for the PC.
+- One `ProbetaControl.exe` (WPF, net48, Costura.Fody). Config `ProbetaControl.config`, encrypted with DPAPI for the PC:
+  in `C:\ProgramData\ProbetaControl` for an installed copy (Program Files is read-only for users; changed
+  2026-12-05, phase 8), next to the exe if one is already there (development, demo-app, a copy on a USB stick).
+- Installer: Inno Setup 7, per machine (administrator), .NET Framework 4.8 offline installer inside it because some
+  lab PCs are old. Uninstalling keeps the ProgramData folder, so a reinstall keeps the connection.
 - MySQL schema `probeta_control`, utf8mb4 / utf8mb4_0900_ai_ci, SQL limited to what MySQL 8.0.20 supports.
   The startup check refuses servers older than 8.0.20 (`StartupChecker.MinimumServerVersion`).
 - The app's MySQL account has SELECT, INSERT, UPDATE and EXECUTE only. Nothing is deleted: records are archived
