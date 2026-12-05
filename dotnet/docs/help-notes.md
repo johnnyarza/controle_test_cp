@@ -2,21 +2,14 @@
 
 Running list of things the built-in help (`Help/ayuda.html`, phase 6) must explain.
 Add an item whenever a question comes up that a user would also ask. The help itself is written in Spanish.
-Everything below is in the help page as of 2026-11-15.
+Everything below is in the help page as of 2026-12-05.
 
 ## Pending help updates
 
 Changes not yet in `Help/ayuda.html`. Add a line per change (date, what changed, which topic); the page is
 updated in batches when asked, and the lines are removed then.
 
-- 2026-11-15: weight may be left empty when a probeta is created and entered on rupture day ("Registrar rotura" asks for it; on a locked ensayo an operator may still enter an empty weight). Topics: Probetas, Registrar rotura, Ensayos bloqueados (ayuda.html still says saving locks every measurement).
-- 2026-11-15: lists load 100 rows at a time; a note above "Mostrar más" says so once a day (new for users of the legacy program). Topics: Lista de ensayos, Clientes y proveedores.
-- 2026-11-18: numbers shown (lists, tiles, reports) use the PC's regional separators with thousands grouped (`2.357,85` or `2,357.85`); ensayo / probeta numbers (Nº) are never grouped; fields being typed show no thousands separator and accept a comma or a point. Topics: Probetas, Dosificaciones, Problemas comunes (if it says lists show a point).
-- 2026-11-18: the Excel export is now one sheet laid out like the ensayo report (logo, title, data and mix, the probetas as a table with filter arrows, summary by age with the chart, note and stamp; prints landscape on the report's paper). Topic: Exportar a Excel.
-- 2026-11-18: photos of probetas: panel on the right of the probeta dialog (Agregar, Cambiar, Quitar, Descargar; drag a photo in or paste it with Ctrl+V; at most 3; resized to 1600 px; saved at once, also on a locked ensayo; a new probeta gets photos after "Guardar"; Quitar deletes for good). Topics: Probetas (new section "Fotos"), Ensayos bloqueados.
-- 2026-11-20: the probetas filter on the ensayo page is a panel under "Filtrar" (Ctrl+F) instead of a dialog: Estado (Todas / Sin romper / Para romper (hoy o antes) / Rotas), the ensayo's own mold days (ticked from a list, with counts), a range "Entre fechas de Moldeo | Rotura" with Hoy / Esta semana / Próx. 7 días (an empty date = no limit), Edad, one box for "Nº o descripción" (numbers like `341-345, 350`, anything else searches the description, ignoring case and accents) and "Incluir archivadas" (moved here from the page). Every choice shows its count and the button says how many probetas will show ("Mostrar 3 probetas"); nothing changes before it; Esc or a click outside closes it. The active filter shows above the table as chips ("Sin romper ×", "Mostrando 3 de 12"), each removable, plus "Quitar todo"; "Filtrar (2)" counts them. Imprimir, Excel and Etiquetas still use the filter (never archived probetas). With Estado = Rotas, "Etiquetas" prints labels for the broken probetas: the dialog's "Solo probetas sin romper" is then hidden and off (otherwise it works as before: shown, ticked by default, when the list has broken ones). Topics: Filtrar probetas (rewrite), Ensayo (page), Etiquetas, keyboard shortcuts (Ctrl+F).
-- 2026-11-20: every password field has an eye button on the right: click it to see what was typed (and keep typing), click again to hide it. Topics: Iniciar sesión, Conexión (MySQL password), Cambiar la contraseña al entrar, Mi contraseña, Usuarios.
-- 2026-12-05: the ensayo report preview has a row "Incluir en el informe" with three boxes: "Dosificación por m³" (the materials table; fck, slump and a/c stay in the data), "Resumen por edad" and "Gráfico". Unticking one lays the report out again at once (often one sheet instead of two); the choice is remembered on this PC for the next ensayo. Excel is not affected. Topics: Imprimir el informe del ensayo, Vista previa.
+None (last batch applied 2026-12-05).
 
 ## Primer inicio / instalación
 
@@ -235,3 +228,18 @@ updated in batches when asked, and the lines are removed then.
   (destino = origen × % / 100), e.g. an admixture at 0,8 % of the cement. It needs at least two
   materials chosen and the origin's quantity typed; it shows the result before "Aplicar" and writes it
   into the destination row (3 decimals). It doesn't save: the design is saved with "Guardar".
+
+## Added 2026-12-05
+
+- **Weight on rupture day.** The weight may stay empty when the probeta is created; "Registrar rotura" then asks for it
+  (required with the load). On a locked ensayo an operator may still enter a weight that is empty.
+- **Lists load 100 rows at a time** (the legacy program showed everything); a note above "Mostrar más" says so once a day.
+- **Number display.** Lists, tiles and reports use the PC's regional separators with thousands grouped; Nº never grouped;
+  typed numbers take a comma or a point and no thousands separator.
+- **Excel export** is one sheet, "Ensayo", laid out like the report.
+- **Photos of probetas** (Probetas → Fotos): up to 3, Agregar / Cambiar / Quitar / Descargar, drag or Ctrl+V, saved at
+  once (also on a locked ensayo), Quitar deletes for good.
+- **Filter panel** on the ensayo page (Ctrl+F): Estado, mold days, date range, Edad, Nº o descripción, Incluir
+  archivadas; chips above the table. Labels with Estado = Rotas print the broken probetas.
+- **Eye button** on every password field.
+- **"Incluir en el informe"** in the ensayo report preview: mix, summary by age and chart can be left out; remembered per PC.

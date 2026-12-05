@@ -552,7 +552,7 @@ namespace ProbetaControl.ViewModels.CompressionTests
             var row = SelectedRow;
             var archive = !row.IsArchived;
             var confirmed = archive
-                ? _dialogs.Confirm("Archivar", $"¿Archivar la probeta Nº {row.Id}?\n\nDejará de aparecer en el ensayo y en los informes, pero no se borra: podrá restaurarla con \"Mostrar archivadas\".", "Archivar", destructive: true)
+                ? _dialogs.Confirm("Archivar", $"¿Archivar la probeta Nº {row.Id}?\n\nDejará de aparecer en el ensayo y en los informes, pero no se borra: para verla y restaurarla, marque \"Incluir archivadas\" en Filtrar.", "Archivar", destructive: true)
                 : _dialogs.Confirm("Restaurar", $"¿Restaurar la probeta Nº {row.Id}?", "Restaurar");
             if (!confirmed)
             {

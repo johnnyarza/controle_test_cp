@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md).
 
-_Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview: mix, summary by age and chart can be left out)._
+_Last updated: 2026-12-05 (phases 5 and 6 reviewed; "Incluir en el informe" in the ensayo report preview; help page brought up to date)._
 
 ## Status
 
@@ -17,8 +17,8 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
 | 2 | Numbered schema scripts 001–010 (011, material type, added in phase 4), `SchemaMigrator`, dev accounts, NUnit + throwaway databases | Done |
 | 3 | Models, Dapper repositories (paging, audit, RowVersion, archive), services, business rules, login, DPAPI config, startup checks | Done |
 | 4 | Screens, in six groups (review after each) | Done |
-| 5 | PDF reports (PDFsharp), Excel export (ClosedXML), QR labels (QRCoder), in four groups | Done (awaiting review) |
-| 6 | Built-in help (`Help/ayuda.html`), opened by "?" / F1. Topics: [help-notes.md](help-notes.md) | Done (awaiting review) |
+| 5 | PDF reports (PDFsharp), Excel export (ClosedXML), QR labels (QRCoder), in four groups | Done (reviewed 2026-12-05) |
+| 6 | Built-in help (`Help/ayuda.html`), opened by "?" / F1. Topics: [help-notes.md](help-notes.md) | Done (reviewed 2026-12-05; pending help lines applied the same day) |
 | 7 | One-off import of the legacy `cp_db` data | Done (tool tested; the real import runs on switch day) |
 | 8 | Inno Setup 7 installer (with .NET 4.8 offline installer) | To do |
 | 9 | Phone page from the label's QR (ASP.NET Core): probeta data + photos, same users; photos also from the desktop probeta edit dialog ([decisions](decisions.md)) | Not in v1. Done: database (script 014) and the desktop photo panel in the probeta dialog |
@@ -66,7 +66,7 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
 
 ### Phase 5 groups
 
-1. Done (awaiting review): report engine, preview window and the ensayo report. One MigraDoc layout is drawn three
+1. Done: report engine, preview window and the ensayo report. One MigraDoc layout is drawn three
    ways (`Services/Reports/ReportRenderer`): screen images for the preview, straight onto a Windows printer
    (print dialog, page range; picks the report's paper, shrinks to fit when the printer lacks it) and a PDF
    file. The preview (`ReportPreviewWindow`) needs no PDF viewer or PDF printer: Imprimir…, Guardar PDF…,
@@ -83,7 +83,7 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
    per Windows user in local.ini (`TestReportHidden`, the parts left out). Excel still exports everything.
    Configuración → "Datos del informe" (administrators): lab name, footer, note, paper A4 / Carta,
    stored in `AppSettings` (script 012, starting with the legacy text).
-2. Done (awaiting review): report by client and the list reports. Every list page has a print button
+2. Done: report by client and the list reports. Every list page has a print button
    (`ListPageViewModel.SupportsPrint` / `Print`, Ctrl+P). Clientes, Proveedores, Materiales and Dosificaciones:
    "Imprimir" → "Listado de …" (portrait, `ListReports`) with everything the search and "Mostrar archivados"
    find, read again page by page, not only the rows on screen. Ensayos: "Informe por cliente…" → the client of
@@ -93,7 +93,7 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
    fck) with the ensayo report's columns, then note and stamp. Both stop at `ReportService.MaxRows` (3,000
    rows, about 100 pages) and say so. The Dosificaciones list is a block per design (title line with fck, slump and a/c, then its
    materials table and total; layout A chosen by the user from two mockups), never split between pages.
-3. Done (awaiting review): Excel export of an ensayo (what the legacy app exported). "Excel" (Ctrl+E) on the
+3. Done: Excel export of an ensayo (what the legacy app exported). "Excel" (Ctrl+E) on the
    ensayo page asks where to save (same suggested name as the PDF) and writes an .xlsx with what the page's
    filter shows, never archived probetas (`TestExcelExport`, same data as the ensayo report). Since 2026-11-18
    one sheet "Ensayo" laid out like the report (asked by the user): logo, title, lab name, Nº and dates; the
@@ -103,7 +103,7 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
    picture (ClosedXML can't write Excel charts); note and stamp. Prints landscape on the report's paper, one
    page wide, table heading repeated, footer and "Hoja X de Y". A file that can't be written (open in Excel) is
    explained in a warning; "Archivo guardado" is a plain information dialog (`IDialogService.Inform`).
-4. Done (awaiting review): QR labels, one per probeta; layout B chosen by the user from three mockups (QR on
+4. Done: QR labels, one per probeta; layout B chosen by the user from three mockups (QR on
    the left; big "Nº 345", a rule, "Ensayo 12", "Rotura 12/11/2026 · 7 d", the client cut to one line).
    "Etiquetas" (Ctrl+L) on the ensayo page labels the probetas the page shows (never archived ones; "Solo
    probetas sin romper" ticked by default); right-click "Imprimir etiqueta…" labels one probeta, broken or not.
@@ -116,7 +116,7 @@ _Last updated: 2026-12-05 ("Incluir en el informe" in the ensayo report preview:
 
 ### Phase 6: built-in help
 
-Done (awaiting review). Layout A chosen by the user: the program's own help window (contents on the left with a
+Done (reviewed 2026-12-05). Layout A chosen by the user: the program's own help window (contents on the left with a
 search box, the topic on the right), not the PC's browser. `Help/ayuda.html` (Spanish, inside the exe) has 20
 topics from help-notes.md plus the startup screens, keyboard shortcuts and common problems. "?" and F1 open it
 at the topic of the screen: the page on screen (Configuración: its section), any dialog (a message box falls back

@@ -136,7 +136,7 @@
     <li><b>Servidor</b> y <b>Puerto</b>: el equipo donde está MySQL (nombre o IP) y su puerto (normalmente 3306).</li>
     <li><b>Base de datos</b>: el nombre de la base de datos del programa.</li>
     <li><b>Usuario y contraseña de MySQL</b>: la cuenta de MySQL <i>del programa</i> (por ejemplo specimen_app),
-      no el usuario con el que usted inicia sesión.</li>
+      no el usuario con el que usted inicia sesión. El ojo junto a la contraseña muestra lo escrito.</li>
   </ul>
   <p><span class="btn">Probar conexión</span> comprueba los datos sin guardarlos; <span class="btn">Guardar</span> los guarda y continúa.</p>
   <div class="warn">El programa rechaza una cuenta de MySQL que pueda borrar o cambiar la estructura de la base de datos
@@ -163,6 +163,8 @@
   <h2>Iniciar sesión</h2>
   <p>Escriba su <b>Usuario</b> y <b>Contraseña</b> del programa y pulse <span class="btn">Entrar</span>.
     El botón <span class="btn">Conexión</span> abre los datos de la conexión a la base de datos.</p>
+  <div class="note">Todos los campos de contraseña del programa (inicio de sesión, conexión, cambiar la contraseña, usuarios)
+    tienen a la derecha un botón con un <b>ojo</b>: un clic muestra lo escrito (y se puede seguir escribiendo), otro clic lo oculta.</div>
   <p>Un usuario archivado no puede entrar. Si olvidó su contraseña, un administrador puede
     <a href="#config-usuarios">restablecerla</a>.</p>
   <h3 id="sesion-contrasena">Cambiar la contraseña al entrar</h3>
@@ -174,7 +176,9 @@
 <section id="ensayos">
   <h2>Lista de ensayos</h2>
   <p>Es la página de inicio. Muestra los ensayos del más nuevo al más antiguo, de a 100;
-    <span class="btn">Mostrar más</span> agrega los siguientes.</p>
+    <span class="btn">Mostrar más</span> agrega los siguientes. A diferencia del programa anterior, las listas no cargan
+    todo de una vez: una nota sobre <span class="btn">Mostrar más</span> lo recuerda una vez al día. Para llegar a un ensayo
+    antiguo es más rápido usar Buscar.</p>
   <ul class="list">
     <li><b>Para romper</b> (número en rojo): probetas sin rotura cuya fecha de rotura es hoy o ya pasó.</li>
     <li><b>Buscar</b>: encuentra el número de ensayo, el cliente, el proyecto o la ubicación.</li>
@@ -213,22 +217,36 @@
   <ul class="list">
     <li><span class="swatch" style="background:#FBE1DE"></span><b>Rojo</b>: retrasada (la fecha de rotura pasó y no se rompió).</li>
     <li><span class="swatch" style="background:#FDF0C4"></span><b>Amarillo</b>: romper hoy o mañana.</li>
-    <li><b>Gris</b>: archivada (solo con <span class="btn">Mostrar archivadas</span>).</li>
+    <li><b>Gris</b>: archivada (solo con <b>Incluir archivadas</b> en <a href="#ensayo-filtro">Filtrar</a>).</li>
   </ul>
   <p>La columna <b>Estado</b> dice lo mismo con palabras (Retrasada, Hoy, Mañana, Pendiente, Rota).
     <b>% fck</b> es la resistencia de cada probeta rota como porcentaje del fck de la dosificación; a edades tempranas es normal que sea menor.</p>
 
   <h3 id="ensayo-bloqueo">Ensayos bloqueados</h3>
   <p>Un operador puede cambiar los ensayos que creó desde que inició sesión. Los demás están <b>bloqueados</b>:
-    se pueden ver, y solo se puede registrar la rotura de una probeta que vence hoy o después.
-    Las probetas retrasadas o ya rotas, y los cambios de medidas, necesitan un administrador.</p>
+    se pueden ver, y solo se puede registrar la rotura de una probeta que vence hoy o después, con su peso si todavía
+    no se pesó. Las probetas retrasadas o ya rotas, y los cambios de medidas, necesitan un administrador.
+    Las <a href="#probeta-fotos">fotos</a> se pueden agregar también en un ensayo bloqueado.</p>
   <p><span class="btn">Desbloquear…</span> pide el usuario y la contraseña de un administrador y desbloquea ese ensayo para
     el operador hasta que pulse <span class="btn">Bloquear</span> o cierre la sesión. Los administradores siempre pueden cambiar todo.</p>
 
   <h3 id="ensayo-filtro">Filtrar probetas</h3>
-  <p><span class="btn">Filtrar…</span> muestra solo las probetas moldeadas entre dos fechas y/o con ciertos números,
-    por ejemplo <b>1-5, 8, 10-12</b>. El filtro activo aparece en una barra azul con <span class="btn">Quitar filtro</span>.
-    Imprimir, Excel y Etiquetas usan las probetas del filtro.</p>
+  <p><span class="btn">Filtrar</span> (<kbd>Ctrl</kbd>+<kbd>F</kbd>) abre un panel para ver solo algunas probetas del ensayo:</p>
+  <ul class="list">
+    <li><b>Estado</b>: Todas, Sin romper, Para romper (hoy o antes) o Rotas.</li>
+    <li><b>Días de moldeo de este ensayo</b>: marque uno o varios días de la lista.</li>
+    <li><b>Entre fechas de</b> Moldeo o Rotura: Desde y Hasta, o los botones <span class="btn">Hoy</span>,
+      <span class="btn">Esta semana</span> y <span class="btn">Próx. 7 días</span>. Una fecha vacía = sin límite.</li>
+    <li><b>Edad</b>: Todas, o una o varias edades (7 d, 28 d…).</li>
+    <li><b>Nº o descripción</b>: números como <b>341-345, 350</b>; cualquier otra cosa busca en la descripción
+      (sin importar mayúsculas ni acentos).</li>
+    <li><b>Incluir archivadas</b>: muestra también las probetas archivadas, en gris.</li>
+  </ul>
+  <p>Cada opción dice cuántas probetas tiene y el botón cuántas quedarán ("Mostrar 3 probetas"): la página no cambia hasta
+    pulsarlo. <span class="btn">Limpiar</span> vuelve todo al principio; <kbd>Esc</kbd> o un clic afuera cierra el panel sin cambiar nada.</p>
+  <p>El filtro activo aparece sobre la tabla: "Mostrando 3 de 12:" y una etiqueta por cada parte (por ejemplo "Sin romper ×");
+    la × quita esa parte y <span class="btn">Quitar todo</span> quita el filtro. El botón muestra cuántas partes hay: "Filtrar (2)".
+    Imprimir, Excel y Etiquetas usan las probetas del filtro, nunca las archivadas.</p>
   <p>Con clic derecho sobre una probeta: <span class="btn">Registrar rotura</span>, <span class="btn">Editar</span>,
     <span class="btn">Copiar</span>, <span class="btn">Imprimir etiqueta…</span> y <span class="btn">Archivar</span>.</p>
 </section>
@@ -241,11 +259,21 @@
     <li><b>Fechas</b>: Moldeo + Edad = Rotura. <span class="btn">Hoy</span> pone la fecha de moldeo; la edad en días o los
       botones <span class="btn">7</span>, <span class="btn">14</span>, <span class="btn">28</span> calculan la fecha de rotura.
       Cambiar la fecha de rotura cambia la edad; cambiar la fecha de moldeo conserva la edad.</li>
-    <li><b>Medidas</b>: diámetro, altura y peso. La densidad se ve mientras escribe.</li>
+    <li><b>Medidas</b>: diámetro, altura y peso. La densidad se ve mientras escribe. El peso puede quedar vacío si la
+      probeta se pesa el día de la rotura: <a href="#rotura">Registrar rotura</a> lo pide entonces.</li>
     <li><b>Rotura</b>: la carga en toneladas; se ven la resistencia y el % del fck.</li>
   </ul>
   <p>Una probeta nueva empieza con el slump, el diámetro y la altura de la probeta más nueva del ensayo (una nota lo indica);
-    el peso y las fechas se escriben cada vez. Al guardar, las medidas quedan bloqueadas (como en el programa anterior).</p>
+    el peso y las fechas se escriben cada vez. En un <a href="#ensayo-bloqueo">ensayo bloqueado</a> las medidas no se pueden
+    cambiar, salvo el peso de una probeta que todavía no se pesó.</p>
+  <h3 id="probeta-fotos">Fotos</h3>
+  <p>A la derecha del formulario hay un panel con hasta 3 fotos por probeta (por ejemplo de la probeta rota).
+    <span class="btn">Agregar…</span> elige una foto JPG o PNG; también se puede arrastrar al panel, o hacer clic en el panel y
+    pegarla con <kbd>Ctrl</kbd>+<kbd>V</kbd>. <span class="btn">Cambiar…</span> reemplaza la foto que se ve,
+    <span class="btn">Quitar</span> la quita y <span class="btn">Descargar…</span> la guarda en un archivo JPG.</p>
+  <p>Las fotos se achican a 1600 px y se guardan en el momento, sin esperar a <span class="btn">Guardar</span>, también en un
+    ensayo bloqueado. Una probeta nueva recibe fotos después de guardarla.</p>
+  <div class="warn"><span class="btn">Quitar</span> borra la foto del servidor para siempre: las fotos no se archivan.</div>
   <h3 id="probeta-promedio">Promedio de dos lecturas</h3>
   <p>El botón de calculadora junto a <b>Diámetro</b> y <b>Altura</b> promedia dos lecturas y pone el resultado en el campo.</p>
   <h3 id="probeta-copiar">Copiar</h3>
@@ -256,7 +284,8 @@
   <h2>Registrar rotura</h2>
   <p><span class="btn">Registrar rotura</span> (botón, <kbd>Ctrl</kbd>+<kbd>R</kbd>, clic derecho, o doble clic / <kbd>Enter</kbd>
     sobre una probeta sin rotura) abre una ventana pequeña: los datos de la probeta, un campo grande para la carga (t) y la
-    resistencia y el % del fck que resultan.</p>
+    resistencia y el % del fck que resultan. Si la probeta todavía no se pesó, la ventana pide también el <b>Peso (kg)</b>,
+    obligatorio para registrar la rotura.</p>
   <p><span class="btn">Guardar y siguiente (Nº X)</span> guarda y abre la siguiente probeta que vence hoy o antes, para romper
     las probetas del día una tras otra. Doble clic en una probeta ya rota abre el formulario completo.</p>
 </section>
@@ -285,12 +314,17 @@
     fecha de impresión y "Hoja X de Y"; cliente, proveedor, proyecto, ubicación, dosificación con fck, slump con su tolerancia y a/c;
     la mezcla por m³; la tabla de probetas ("—" = todavía sin romper); un resumen por edad (cantidad, mínimo, promedio, % fck) con
     el gráfico de resistencia según la edad; la nota y el sello; la dirección del laboratorio al pie de cada hoja.</p>
+  <p>En la vista previa, la fila <b>Incluir en el informe</b> deja elegir tres partes: <b>Dosificación por m³</b> (la tabla de
+    materiales; el fck, el slump y la a/c quedan en los datos), <b>Resumen por edad</b> y <b>Gráfico</b>. Al marcar o desmarcar,
+    el informe se rearma en el momento (a menudo entra en una hoja en vez de dos). La elección se recuerda en este equipo para el
+    próximo ensayo. No cambia la exportación a Excel.</p>
 
   <h3 id="informes-vista-previa">Vista previa</h3>
   <ul class="list">
     <li><span class="btn">Imprimir…</span> (<kbd>Ctrl</kbd>+<kbd>P</kbd>): elige impresora, copias y hojas "Desde/Hasta".</li>
     <li><span class="btn">Guardar PDF…</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>): guarda un PDF, por ejemplo para enviarlo por correo.</li>
     <li><kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>+</kbd> cambian el tamaño; <span class="btn">Ancho de página</span> (<kbd>Ctrl</kbd>+<kbd>0</kbd>) lo ajusta a la ventana.</li>
+    <li><b>Incluir en el informe</b> (solo en el informe del ensayo): las partes que se imprimen.</li>
     <li><span class="btn">Cerrar</span> o <kbd>Esc</kbd>.</li>
   </ul>
   <p>El papel (A4 o Carta) se elige en <a href="#config-informe">Datos del informe</a>. Si la impresora no tiene ese papel,
@@ -314,19 +348,19 @@
   <h2>Exportar a Excel</h2>
   <p><span class="btn">Excel</span> (<kbd>Ctrl</kbd>+<kbd>E</kbd>) en la página del ensayo guarda un archivo .xlsx con las probetas
     que muestra la página (con el filtro, si hay), nunca las archivadas. No hace falta tener Excel para exportar, solo para abrir el archivo.</p>
-  <ul class="list">
-    <li>Hoja <b>Probetas</b>: una fila por probeta, con números y fechas con los que Excel puede calcular, el encabezado fijo arriba
-      y flechas de filtro. Una probeta sin romper deja vacíos la carga, la resistencia y el % fck.</li>
-    <li>Hoja <b>Ensayo</b>: cliente, proyecto, dosificación, fck y la mezcla.</li>
-  </ul>
+  <p>El archivo tiene una sola hoja, <b>Ensayo</b>, armada como el informe: logo, título, los datos del ensayo junto a la mezcla,
+    las probetas como tabla de Excel (números y fechas con los que Excel puede calcular, con flechas de filtro), el resumen por
+    edad con el gráfico, la nota y el sello. Una probeta sin romper deja vacíos la carga, la resistencia y el % fck.
+    Excel muestra los números con los separadores del equipo. Al imprimir desde Excel sale horizontal, en el papel del informe.</p>
   <p>Si el archivo está abierto en Excel no se puede reemplazar: ciérrelo y vuelva a exportar.</p>
 </section>
 
 <section id="etiquetas">
   <h2>Etiquetas QR</h2>
   <p><span class="btn">Etiquetas</span> (<kbd>Ctrl</kbd>+<kbd>L</kbd>) en la página del ensayo imprime una etiqueta adhesiva por
-    probeta de la página (con el filtro, si hay; nunca las archivadas). <b>Solo probetas sin romper</b> (marcado de forma
-    predeterminada) deja fuera las rotas. Con clic derecho sobre una probeta, <span class="btn">Imprimir etiqueta…</span>
+    probeta de la página (con el filtro, si hay; nunca las archivadas). Cuando hay probetas rotas, <b>Solo probetas sin romper</b>
+    (marcado de forma predeterminada) las deja fuera. Si el filtro tiene Estado = Rotas, esa casilla no aparece y se imprimen
+    las etiquetas de las rotas. Con clic derecho sobre una probeta, <span class="btn">Imprimir etiqueta…</span>
     imprime solo esa, rota o no, por ejemplo para reponer una etiqueta dañada.</p>
   <h3 id="etiquetas-hoja-usada">Empezar en una hoja ya usada</h3>
   <p>La ventana dibuja la primera hoja: gris = ya usada, azul = se imprime, blanco = queda libre. Haga clic en la primera
@@ -349,6 +383,8 @@
   <p>Las listas de <span class="btn">Clientes</span> y <span class="btn">Proveedores</span> se buscan por nombre, teléfono o correo.
     <span class="btn">Nuevo</span> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) y <span class="btn">Editar</span> (o doble clic, o <kbd>Enter</kbd>)
     abren el formulario; el nombre es obligatorio y no se puede repetir.</p>
+  <p>Como todas las listas, se cargan de a 100 filas: <span class="btn">Mostrar más</span> agrega las siguientes y Buscar
+    encuentra cualquier registro, cargado o no.</p>
   <h3 id="listas-menu">Menú de clic derecho</h3>
   <p>Clic derecho sobre una fila (o la tecla de menú, o <kbd>Shift</kbd>+<kbd>F10</kbd>) la selecciona y ofrece
     <span class="btn">Editar</span> y <span class="btn">Archivar</span> (<span class="btn">Restaurar</span> si está archivada),
@@ -410,8 +446,10 @@
 <section id="numeros">
   <h2>Números y fechas</h2>
   <h3 id="numeros-decimales">Decimales</h3>
-  <p>Todos los campos numéricos aceptan coma o punto como separador decimal ("12,5" = "12.5"). No se aceptan separadores de miles
-    ("1.234,5" da "Número no válido."), así un valor nunca se lee mal. Las listas muestran punto.</p>
+  <p>Al escribir, los campos numéricos aceptan coma o punto como separador decimal ("12,5" = "12.5"). No se aceptan separadores
+    de miles ("1.234,5" da "Número no válido."), así un valor nunca se lee mal.</p>
+  <p>Las listas, los recuadros y los informes muestran los números con los separadores de la configuración regional del equipo,
+    con los miles agrupados: <b>2.357,85</b> o <b>2,357.85</b> según el equipo. Los números de ensayo y de probeta (Nº) nunca se agrupan.</p>
   <h3 id="numeros-fechas">Fechas</h3>
   <p>Se escriben con el día primero: "05/11/2026", "5/11/26", "5-11-2026" y "5.11.2026" son el 5 de noviembre de 2026
     (la configuración regional del equipo no importa). El botón de calendario (o <kbd>Alt</kbd>+<kbd>↓</kbd> / <kbd>F4</kbd>)
@@ -472,6 +510,7 @@
     <tr><td><kbd>Enter</kbd> / doble clic</td><td>Listas</td><td>Abrir o editar la fila seleccionada</td></tr>
     <tr><td><kbd>Shift</kbd>+<kbd>F10</kbd></td><td>Listas</td><td>Menú de la fila (como el clic derecho)</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Página del ensayo</td><td>Registrar rotura</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Página del ensayo</td><td>Filtrar probetas</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Página del ensayo</td><td>Exportar a Excel</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Página del ensayo</td><td>Etiquetas QR</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>←</kbd></td><td>Página del ensayo</td><td>Volver a Ensayos</td></tr>
