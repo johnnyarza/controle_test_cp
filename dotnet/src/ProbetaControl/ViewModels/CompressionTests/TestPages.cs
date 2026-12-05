@@ -211,8 +211,6 @@ namespace ProbetaControl.ViewModels.CompressionTests
     {
         public const string LockedMessage = "El ensayo está bloqueado: solo un administrador puede modificar sus datos.";
 
-        private readonly AppServices _services;
-        private readonly IPageNavigator _navigator;
         private readonly CompressionTestService _tests;
         private readonly ClientService _clients;
         private readonly ConcreteDesignService _designs;

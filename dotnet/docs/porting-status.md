@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md) · [putting it into service](deployment.md).
 
-_Last updated: 2026-12-05 (phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
+_Last updated: 2026-12-05 (phase 10 started: screen-size sweep; phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
 
 ## Status
 
@@ -22,7 +22,7 @@ _Last updated: 2026-12-05 (phase 8: installer, connection file in ProgramData, p
 | 7 | Import of the legacy `cp_db` data | Done (tool tested; refreshable during a trial phase with `--replace`; the last import runs on switch day with `--final`) |
 | 8 | Inno Setup 7 installer (with .NET 4.8 offline installer), production MySQL accounts script | Done (installed and uninstalled on the development PC; to review) |
 | 9 | Phone page from the label's QR (ASP.NET Core): probeta data + photos, same users; photos also from the desktop probeta edit dialog ([decisions](decisions.md)) | Not in v1. Done: database (script 014) and the desktop photo panel in the probeta dialog |
-| 10 | Release check (tests, 100–150 % scaling), retire the Java code | To do |
+| 10 | Release check (tests, 100–150 % scaling), retire the Java code | In progress: warnings, screen-size sweep and its fixes done; Java code after switch day |
 
 ### Phase 4 groups
 
@@ -210,3 +210,20 @@ offline installer goes inside the setup (some lab PCs are old, maybe without it,
   connection in ProgramData and reached the login; reinstall kept the connection; uninstall removed the program and
   kept ProgramData. **Not tested:** the .NET 4.8 install on a PC without it (no such PC or VM here); try the setup
   on one of the lab's oldest PCs before the switch.
+
+### Phase 10: release check
+
+Started 2026-12-05.
+
+- **Build:** Release build of the whole solution with no warnings (two unused fields removed from `TestEditorViewModel`).
+- **Screen sizes (100–150 %)**, checked by window size on the demo database (see [conventions](conventions.md),
+  "Checking screens"): every page at 910 × 472 (1366 × 768 at 150 %) and 1280 × 680 (1920 × 1080 at 150 %), every
+  main dialog at its natural size and dragged down to 472 high. Found and fixed:
+  - The probeta dialog (1000 wide) cut off its photo panel below 928: the form now narrows to 520, so it fits 910.
+  - Windows opened larger than a small screen (main window when restored, report preview 1100 × 760, help 1060 × 760,
+    dialogs wider than the screen): `WindowFit` keeps the starting size and minimum inside the work area; the startup
+    window's height is capped like the dialogs'.
+  - In a dialog taller than the screen (a dosificación with 8 materials is about 830 high, more than 1366 × 768 at
+    100 % allows), Guardar / Cancelar scrolled out of sight: the button row is now in a bar fixed under the form.
+  - Pages scroll as a whole at small sizes (the ensayo page's probeta list then shows few rows); left as is.
+- **Left:** retire the Java code (`legacy-java/`) after switch day, while the old program is still the official record.

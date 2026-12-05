@@ -4,7 +4,8 @@
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:b="clr-namespace:ProbetaControl.Views.Behaviors">
+                    xmlns:b="clr-namespace:ProbetaControl.Views.Behaviors"
+                    xmlns:dlg="clr-namespace:ProbetaControl.Views.Dialogs">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Colors.xaml" />
@@ -178,6 +179,8 @@
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="HorizontalAlignment" Value="Right" />
         <Setter Property="Margin" Value="0,8,0,0" />
+        <!-- Kept in sight under a tall form (DialogWindow moves the row into its bottom bar). -->
+        <Setter Property="dlg:DialogFooter.IsFooter" Value="True" />
     </Style>
 
     <Style TargetType="ToolTip">

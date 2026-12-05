@@ -30,6 +30,10 @@ Screens are in Spanish; code, tables and stored values in English.
 - Forms: field errors via `Errors[Field]` and the `FieldError` style; banner via `MessageBanner`.
   Name the bound property like the error key (e.g. `Fck` as text) so the field also gets the red border.
   Numbers are typed as text and parsed with `NumberInput`. Wider dialogs override `PreferredWidth`.
+- Sizes: every window must fit a small screen (1366 × 768 at 150 % leaves about 910 × 470 for a window). New
+  windows call `WindowFit.ToWorkArea(this)` in the constructor; `DialogWindow` does it for every dialog. A dialog's
+  button row uses the `DialogButtons` style (or sets `dlg:DialogFooter.IsFooter="True"`): `DialogWindow` moves it into
+  a bar fixed under the form, so Guardar stays in sight while a tall form scrolls.
 - Buttons: text as content plus `b:ButtonIcon.Icon`; icon-only buttons need
   `AutomationProperties.Name` and a tooltip. Menu items take the same `b:ButtonIcon.Icon`.
 - List rows: `RowStyle="{StaticResource ListPageDataGridRow}"` gives archived rows in grey and the
@@ -101,3 +105,8 @@ with a `VirtualizingStackPanel`, `CanContentScroll="True"` and a bounded height.
 When a change is visual (or on request) the real exe is driven with Windows UI Automation (`dotnet/tools/ui-automation.ps1`)
 against a throwaway `probeta_test_*` database seeded with sample data. Screenshots are taken at normal
 size and at the minimum window size, and the log must show no binding errors.
+
+Layout at 125–150 % scaling is checked by window size, without changing the PC's scaling: WPF lays out in
+1/96-inch units, so 150 % on a 1920 × 1080 screen gives a window the same room as 1280 × 720 at 100 %, and
+1366 × 768 at 150 % about 910 × 470. A dialog that sizes to its content can't be shrunk through UI Automation (it
+grows back); drag its bottom edge with the mouse instead (phase 10 sweep, 2026-12-05).

@@ -4,6 +4,7 @@
         Style="{StaticResource AppWindow}"
         Title="Probeta Control"
         Width="480" MinWidth="420" MinHeight="320" SizeToContent="Height"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>

@@ -12,8 +12,17 @@
         <ResourceDictionary Source="DialogTemplates.xaml" />
     </Window.Resources>
 
-    <!-- Resizable; the form scrolls if the window is made shorter than its content. -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <ContentControl Content="{Binding}" Margin="24,20,24,20" Focusable="False" />
-    </ScrollViewer>
+    <!-- Resizable; the form scrolls if the window is made shorter than its content (or the screen is short). The
+         dialog's button row (DialogFooter) is moved into the bar below, so it never scrolls out of sight. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ContentControl x:Name="Form" Content="{Binding}" Margin="24,20,24,20" Focusable="False" />
+        </ScrollViewer>
+        <Border x:Name="FooterBar" Grid.Row="1" Padding="24,0,24,20" BorderBrush="{StaticResource Brush.Divider}"
+                Visibility="Collapsed" />
+    </Grid>
 </Window>

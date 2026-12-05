@@ -12,6 +12,7 @@ namespace ProbetaControl.Views.Reports
         public ReportPreviewWindow(ReportPreviewViewModel viewModel)
         {
             InitializeComponent();
+            WindowFit.ToWorkArea(this);
             _viewModel = viewModel;
             DataContext = viewModel;
             viewModel.CloseRequested += OnCloseRequested;

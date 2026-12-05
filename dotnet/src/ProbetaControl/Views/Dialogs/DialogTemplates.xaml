@@ -6,7 +6,8 @@
                     xmlns:t="clr-namespace:ProbetaControl.ViewModels.CompressionTests"
                     xmlns:st="clr-namespace:ProbetaControl.ViewModels.Settings"
                     xmlns:b="clr-namespace:ProbetaControl.Views.Behaviors"
-                    xmlns:v="clr-namespace:ProbetaControl.Views">
+                    xmlns:v="clr-namespace:ProbetaControl.Views"
+                    xmlns:dlg="clr-namespace:ProbetaControl.Views.Dialogs">
 
     <!-- Yes / no question -->
     <DataTemplate DataType="{x:Type i:ConfirmDialogViewModel}">
@@ -500,7 +501,7 @@
             <!-- Layout B: the form on the left, the photo panel on the right -->
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="560" />
+                    <ColumnDefinition Width="*" MinWidth="520" />
                     <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="300" />
                 </Grid.ColumnDefinitions>
@@ -831,7 +832,7 @@
             <ProgressBar IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,12"
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
 
-            <WrapPanel HorizontalAlignment="Right">
+            <WrapPanel HorizontalAlignment="Right" dlg:DialogFooter.IsFooter="True">
                 <Button Content="{Binding CloseText}" Command="{Binding CancelCommand}" IsCancel="True" Margin="0,0,8,0" />
                 <Button Content="{Binding NextText}" Command="{Binding SaveAndNextCommand}" Margin="0,0,8,0"
                         ToolTip="Guarda y abre la siguiente probeta para romper"
@@ -1163,7 +1164,7 @@
                 <TextBlock Text="{Binding OlderOverdueText}" Foreground="{StaticResource Brush.Error}" VerticalAlignment="Center" TextWrapping="Wrap" />
             </DockPanel>
 
-            <DockPanel>
+            <DockPanel dlg:DialogFooter.IsFooter="True">
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Cerrar" Command="{Binding CloseCommand}"
                         IsDefault="True" IsCancel="True" b:FocusBehavior.FocusOnLoad="True" />
                 <CheckBox Content="No volver a mostrar hoy en este equipo" IsChecked="{Binding HideToday}" VerticalAlignment="Center" />

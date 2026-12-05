@@ -7,6 +7,7 @@ namespace ProbetaControl.Views
         public ShellWindow()
         {
             InitializeComponent();
+            WindowFit.ToWorkArea(this);
         }
     }
 }

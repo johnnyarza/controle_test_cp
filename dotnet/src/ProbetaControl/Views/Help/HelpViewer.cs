@@ -98,6 +98,7 @@ namespace ProbetaControl.Views.Help
             Height = 760;
             MinWidth = 640;
             MinHeight = 420;
+            WindowFit.ToWorkArea(this);
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Icon = BitmapFrame.Create(new Uri("pack://application:,,,/ProbetaControl;component/Assets/app.ico"));
             Content = _browser;
