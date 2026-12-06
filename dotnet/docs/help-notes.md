@@ -9,8 +9,7 @@ Everything below is in the help page as of 2026-12-05.
 Changes not yet in `Help/ayuda.html`. Add a line per change (date, what changed, which topic); the page is
 updated in batches when asked, and the lines are removed then.
 
-- 2026-12-05: closing the program (X, Alt+F4, taskbar) asks "¿Desea cerrar el programa?" (Cancelar / Cerrar programa;
-  Enter and Esc keep it open). "Cerrar sesión" and Windows shutting down don't ask. Topic: starting the program / shortcuts.
+None (last batch applied 2026-12-05).
 
 ## Primer inicio / instalación
 
@@ -231,6 +230,9 @@ updated in batches when asked, and the lines are removed then.
   into the destination row (3 decimals). It doesn't save: the design is saved with "Guardar".
 
 ## Added 2026-12-05
+
+- **Closing the program asks first** ("¿Desea cerrar el programa?"; Cancelar focused; not on "Cerrar sesión" or when
+  Windows shuts down): topic "Iniciar sesión" and the shortcuts table (Alt+F4).
 
 - **Weight on rupture day.** The weight may stay empty when the probeta is created; "Registrar rotura" then asks for it
   (required with the load). On a locked ensayo an operator may still enter a weight that is empty.
