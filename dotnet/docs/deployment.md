@@ -60,27 +60,34 @@ Run the setup as administrator, start the program, fill in the same **Conexión*
 
 ## 4. Importing the old data (`cp_db`)
 
-On the office server, in a command window in the copied LegacyImport folder. Nobody may use the **new** program
-while it runs (the old one can keep working). It asks for the root password (to read `cp_db`, read only) and the
-`specimen_admin` password. Take a backup of `probeta_control` first (step 1.4).
+On the office server, in the copied LegacyImport folder. Nobody may use the **new** program while it runs (the old
+one can keep working). Take a backup of `probeta_control` first (step 1.4).
 
-| When | Command |
-|---|---|
-| Any time: see what would be imported, nothing saved | `LegacyImport.exe --check` |
-| First import (empty database, after step 2) | `LegacyImport.exe` |
-| Trial phase: see what a refresh would remove | `LegacyImport.exe --check --replace` |
-| Trial phase: refresh with the latest old data | `LegacyImport.exe --replace` (asks to type `probeta_control`) |
-| Switch day: last import, for good | `LegacyImport.exe --replace --final` (asks to type `probeta_control`) |
+**Double-click `LegacyImport.exe`**: a window opens. Fill in the root password (to read `cp_db`, read only) and the
+`specimen_admin` password (servers, ports and names are filled in for a server running both databases), pick what to
+do, then **Comprobar** (does everything and shows the report, saves nothing) or the main button:
 
-Each run writes `import-report.txt` (what was imported, what was left out and why); read it. Defaults are
-`localhost:3306`, `cp_db` as `root` and `probeta_control` as `specimen_admin`; other values with `--source-host`,
-`--source-user`, `--target-host`, etc. (any unknown option, e.g. `LegacyImport.exe --help`, prints the list).
+| When | Pick | Main button |
+|---|---|---|
+| First import (empty database, after step 2) | Primera importación | Importar |
+| Trial phase: refresh with the latest old data | Reemplazar los datos de la fase de prueba | Reemplazar… (asks to type `probeta_control`) |
+| Switch day: last import, for good | Importación final | Importación final… (asks to type `probeta_control`) |
+
+"Comprobar" with "Reemplazar" picked shows what a refresh would remove. Each run saves its report next to the tool
+(`import-report-<date>-<time>.txt`, also shown in the window; **Abrir informe** opens it): what was imported, what was
+left out and why. Read it.
+
+The same from a command window, for scripts: `LegacyImport.exe --check`, `LegacyImport.exe` (first import),
+`--check --replace`, `--replace`, `--replace --final`; it asks for the passwords and writes `import-report.txt`.
+Defaults are `localhost:3306`, `cp_db` as `root` and `probeta_control` as `specimen_admin`; other values with
+`--source-host`, `--source-user`, `--target-host`, etc. (any unknown option, e.g. `LegacyImport.exe --help`, prints the
+list).
 
 ## 5. Trial phase
 
 The old program stays the official record: official reports and labels come from it. The new one is for practice;
 what is typed in it (and its numbers, labels and photos) is thrown away at each refresh. Users, report texts, logo,
-stamp and label settings are kept, so no PC needs reconfiguring. Refresh whenever wanted with `--replace` (step 4).
+stamp and label settings are kept, so no PC needs reconfiguring. Refresh whenever wanted with "Reemplazar" (step 4).
 Fix mistakes in the old data (material types, empty dosificaciones) in the old program, so each import brings them in
 right.
 
@@ -88,7 +95,7 @@ right.
 
 1. Everyone closes the old program and the new one.
 2. Backup of `cp_db` and `probeta_control` (step 1.4).
-3. `LegacyImport.exe --replace --final`, read `import-report.txt`.
+3. LegacyImport: "Importación final" (or `LegacyImport.exe --replace --final`); read the report.
 4. Open the new program, check a few recent ensayos against the old one; fix by hand what the report lists
    (e.g. materials typed "Otro", dosificaciones without materials).
 5. From now on only the new program is used. The tool refuses any further import into `probeta_control`. Remove the

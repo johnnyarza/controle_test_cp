@@ -1,0 +1,162 @@
+<Window x:Class="ProbetaControl.LegacyImport.ImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:b="clr-namespace:ProbetaControl.Views.Behaviors;assembly=ProbetaControl"
+        Style="{StaticResource AppWindow}"
+        Title="Importar datos del programa anterior (LegacyImport)"
+        Width="800" Height="960" MinWidth="620" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="ActionRadio" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+            <Setter Property="GroupName" Value="Action" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+    </Window.Resources>
+
+    <!-- Resizable: the form scrolls; the buttons stay at the bottom. -->
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="24,12,24,20" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Brush.Divider}">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="Abrir informe" Command="{Binding OpenReportCommand}"
+                        b:ButtonIcon.Icon="{StaticResource Icon.Document}" ToolTip="El informe de la última comprobación o importación" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cerrar" IsCancel="True" Click="OnClose" Margin="0,0,8,0" />
+                    <Button Content="Comprobar" Command="{Binding CheckCommand}" Margin="0,0,8,0"
+                            ToolTip="Hace todo y lo comprueba, pero no guarda nada" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding ImportText}" Command="{Binding ImportCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="24,20,24,12" MaxWidth="900">
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Importar los datos del programa anterior" />
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,16"
+                           Text="Copia clientes, proveedores, materiales, dosificaciones, ensayos y probetas de cp_db (que solo se lee) a la base de datos del programa nuevo. Las contraseñas no se guardan." />
+
+                <Border Style="{StaticResource MessageBanner}">
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                </Border>
+
+                <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Origin: the old program's database -->
+                    <Border Style="{StaticResource Card}" Padding="16,12,16,4">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="PROGRAMA ANTERIOR (ORIGEN)" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="80" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormField}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Servidor" />
+                                    <TextBox Text="{Binding SourceHost, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Servidor de origen" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource FormField}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Puerto" />
+                                    <TextBox Text="{Binding SourcePort, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Puerto de origen" />
+                                    <TextBlock Style="{StaticResource FieldError}" Text="{Binding Errors[SourcePort]}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Base de datos" />
+                                <TextBox Text="{Binding SourceDatabase, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Base de datos de origen" />
+                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding Errors[SourceDatabase]}" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Usuario de MySQL" />
+                                <TextBox Text="{Binding SourceUser, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Usuario de origen" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Contraseña" />
+                                <PasswordBox b:PasswordBoxBinding.Password="{Binding SourcePassword}" AutomationProperties.Name="Contraseña de origen" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Target: the new program's database -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,12,16,4">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionLabel}" Text="PROGRAMA NUEVO (DESTINO)" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="80" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormField}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Servidor" />
+                                    <TextBox Text="{Binding TargetHost, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Servidor de destino" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource FormField}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="Puerto" />
+                                    <TextBox Text="{Binding TargetPort, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Puerto de destino" />
+                                    <TextBlock Style="{StaticResource FieldError}" Text="{Binding Errors[TargetPort]}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Base de datos" />
+                                <TextBox Text="{Binding TargetDatabase, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Base de datos de destino" />
+                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding Errors[TargetDatabase]}" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Usuario de MySQL (estructura)" />
+                                <TextBox Text="{Binding TargetUser, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Usuario de destino" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource FormField}">
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Contraseña" />
+                                <PasswordBox b:PasswordBoxBinding.Password="{Binding TargetPassword}" AutomationProperties.Name="Contraseña de destino" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- What to do -->
+                <TextBlock Style="{StaticResource SectionLabel}" Text="QUÉ HACER" Margin="0,18,0,8" />
+                <StackPanel IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
+                    <RadioButton Style="{StaticResource ActionRadio}" IsChecked="{Binding IsFirst}">
+                        <StackPanel>
+                            <TextBlock Text="Primera importación" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                       Text="La base de datos nueva está vacía (recién creada con &quot;Actualizar base de datos&quot;)." />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource ActionRadio}" IsChecked="{Binding IsReplace}">
+                        <StackPanel>
+                            <TextBlock Text="Reemplazar los datos de la fase de prueba (--replace)" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                       Text="Borra lo cargado en el programa nuevo (clientes, ensayos, probetas, fotos…) e importa cp_db otra vez. Se conservan los usuarios y la configuración." />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource ActionRadio}" IsChecked="{Binding IsFinal}">
+                        <StackPanel>
+                            <TextBlock Text="Importación final, el día del cambio (--replace --final)" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                       Text="Como Reemplazar, y además deja la base de datos como de producción: después ya no se puede importar en ella." />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,12"
+                           Text="&quot;Comprobar&quot; hace todo y muestra el informe sin guardar nada. Nadie debe usar el programa nuevo mientras se importa." />
+
+                <!-- Progress and report -->
+                <ProgressBar IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,8"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Style="{StaticResource SectionLabel}" Text="RESULTADO" Margin="0,4,0,8" />
+                <TextBox x:Name="LogBox" Text="{Binding Log, Mode=OneWay}" IsReadOnly="True" Height="240" TextWrapping="NoWrap"
+                         FontFamily="Consolas" FontSize="12" VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         AutomationProperties.Name="Resultado" TextChanged="OnLogChanged" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

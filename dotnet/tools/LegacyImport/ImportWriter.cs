@@ -155,7 +155,7 @@ namespace ProbetaControl.LegacyImport
                 if (await connection.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM {table}") > 0)
                 {
                     throw new ImportException($"La base de datos nueva ya tiene datos ({table}). La importación se hace en una base " +
-                        "de datos vacía; para reemplazar los datos de la fase de prueba use --replace.");
+                        "de datos vacía; para reemplazar los datos de la fase de prueba use \"Reemplazar\" (--replace).");
                 }
             }
         }

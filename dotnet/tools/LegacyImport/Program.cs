@@ -1,8 +1,10 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using MySqlConnector;
 using ProbetaControl.Services;
 
@@ -19,11 +21,18 @@ namespace ProbetaControl.LegacyImport
     /// Target: --target-host/--target-port/--target-db/--target-user (default localhost:3306, probeta_control,
     /// specimen_admin). Passwords are asked for (or taken from LEGACY_SOURCE_PASSWORD / LEGACY_TARGET_PASSWORD), never saved.
     /// --report file (default import-report.txt).
+    /// Opened with a double click (no console of its own) or with --ventana, it shows the import window instead.
     /// </summary>
     internal static class Program
     {
+        [STAThread]
         private static int Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--ventana" || args.Length == 0 && OwnsConsole())
+            {
+                return ShowWindow();
+            }
+
             Console.OutputEncoding = Encoding.UTF8;
             try
             {
@@ -68,22 +77,40 @@ namespace ProbetaControl.LegacyImport
         {
             var name = options.Target.Database;
             Console.WriteLine();
-            if (options.Replace)
-            {
-                Console.WriteLine($"ATENCIÓN: se borrarán todos los clientes, proveedores, materiales, dosificaciones, ensayos, probetas y " +
-                    $"fotos de {name} en {options.Target.Host} (lo cargado en la fase de prueba) y se importará {options.Source.Database} de nuevo.");
-                Console.WriteLine("Se conservan los usuarios, los datos del informe, el logo, el sello y la configuración de etiquetas.");
-                Console.WriteLine("Nadie debe estar usando el programa nuevo mientras tanto. Se recomienda una copia de seguridad antes (mysqldump).");
-            }
-
-            if (options.Final)
-            {
-                Console.WriteLine($"IMPORTACIÓN FINAL: después {name} queda como base de datos de producción y la herramienta ya no la " +
-                    "reemplazará ni volverá a importar en ella. Cierre antes el programa anterior en todos los equipos.");
-            }
-
+            Console.WriteLine("ATENCIÓN: " + ImportWindowViewModel.Warning(options.Source, options.Target,
+                new ImportMode { Replace = true, Final = options.Final }));
             Console.Write($"Para continuar escriba el nombre de la base de datos ({name}): ");
             return string.Equals(Console.ReadLine()?.Trim(), name, StringComparison.Ordinal);
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetConsoleProcessList(uint[] processIds, uint count);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool FreeConsole();
+
+        /// <summary>True when Windows made a console just for this process (double click), not when run from cmd.</summary>
+        private static bool OwnsConsole() => GetConsoleProcessList(new uint[2], 2) == 1;
+
+        /// <summary>The import window, with the program's own look. Reports are saved next to the tool.</summary>
+        private static int ShowWindow()
+        {
+            FreeConsole();
+            AppCulture.Apply();
+            var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+            foreach (var dictionary in new[] { "Themes/Controls.xaml", "Views/Converters.xaml" })
+            {
+                app.Resources.MergedDictionaries.Add(new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/ProbetaControl;component/" + dictionary, UriKind.Absolute),
+                });
+            }
+
+            ImportWindow window = null;
+            var viewModel = new ImportWindowViewModel((warning, name) => window.ConfirmByName(warning, name),
+                AppDomain.CurrentDomain.BaseDirectory);
+            window = new ImportWindow(viewModel);
+            return app.Run(window);
         }
 
         private static string AskPassword(string prompt)

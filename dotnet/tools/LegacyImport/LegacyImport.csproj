@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- One-off import of the legacy cp_db data into an empty new database: dotnet run, project dotnet/tools/LegacyImport.
+  <!-- Import of the legacy cp_db data: a window when LegacyImport.exe is double-clicked, or the command line
+       (dotnet run, project dotnet/tools/LegacyImport).
        Not shipped. See dotnet/docs/porting-status.md (phase 7). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -8,6 +9,8 @@
     <RootNamespace>ProbetaControl.LegacyImport</RootNamespace>
     <AssemblyName>LegacyImport</AssemblyName>
     <IsPackable>false</IsPackable>
+    <!-- The import window (double click) uses WPF and the program's theme. -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>

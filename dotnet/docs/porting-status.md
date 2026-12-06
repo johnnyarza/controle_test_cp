@@ -132,7 +132,7 @@ page's script in the real web control (IE11 mode, topics, search, layout).
 
 Decided with the user on 2026-11-15:
 
-- A command-line tool (`dotnet/tools/LegacyImport`, like DemoSeed) reads a copy of `cp_db` and writes through the
+- A tool (`dotnet/tools/LegacyImport`, like DemoSeed; a window when double-clicked, added 2026-12-05) reads a copy of `cp_db` and writes through the
   program's services (audit rows, `PublicCode` for every probeta). It refuses a database that already has data
   (unless `--replace`, below) and writes a report of what it imported and what it couldn't, with reasons.
 - The source is a dump of the office server's `cp_db`, provided by the user. It holds real client data and the repo
