@@ -90,7 +90,10 @@ None (last batch applied 2026-12-05).
   size, PC and details (files + server folder, or the error). At login an administrator is warned if the last backup
   failed or had warnings, the last restore check failed, or 2 working days passed without a backup (may show once
   after a long holiday). "Ver copias de seguridad" opens the section; "No volver a mostrar hoy en este equipo".
-  "No hay ninguna copia registrada" = the backup task isn't installed on the server. Restoring is done on the server
+  "No hay ninguna copia registrada" = the backup task isn't installed on the server. "Copia de seguridad…" saves
+  everything now (photos, logo, users) to a .sql.zip chosen on this PC (e.g. a USB stick); others keep working (the copy
+  is the data as it was when it started); "Cancelar" leaves no file; recorded as "Copia desde el programa". The file
+  holds all data and the users' hashed passwords: keep it safe. Restoring is done on the server
   (support), not in the program.
 - **Conexión.** Shows the server, database and MySQL account of this PC. "Cambiar conexión…" closes
   the session and opens the connection form of the startup window; after saving, log in again.

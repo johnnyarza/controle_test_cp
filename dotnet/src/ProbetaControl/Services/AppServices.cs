@@ -32,11 +32,16 @@ namespace ProbetaControl.Services
             LabelSettings = new LabelSettingsService(appSettings, session);
             Reports = new Reports.ReportService(Tests, Designs, Specimens, Clients, Providers, Materials, ReportSettings, LabelSettings, Clock);
             ServerInfo = new ServerInfoRepository(db, session);
-            Backups = new BackupStatusService(new BackupLogRepository(db, session), Clock);
+            var backupLog = new BackupLogRepository(db, session);
+            Backups = new BackupStatusService(backupLog, Clock);
+            BackupExport = new BackupExportService(new DatabaseExporter(db), backupLog, session, settings.Database);
         }
 
         /// <summary>History and state of the server's automatic backup (Configuración, login warning).</summary>
         public BackupStatusService Backups { get; }
+
+        /// <summary>"Copia de seguridad…": the whole database to a file on this PC (administrators).</summary>
+        public BackupExportService BackupExport { get; }
 
         /// <summary>Server and schema version ("Acerca de").</summary>
         public ServerInfoRepository ServerInfo { get; }

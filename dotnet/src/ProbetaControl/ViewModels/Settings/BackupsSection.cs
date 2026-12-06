@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using ProbetaControl.Models;
@@ -16,14 +18,96 @@ namespace ProbetaControl.ViewModels.Settings
     public sealed class BackupsSectionViewModel : SettingsSection
     {
         private readonly BackupStatusService _backups;
+        private readonly BackupExportService _export;
+        private readonly IDialogService _dialogs;
         private BackupStatus _status;
         private IReadOnlyList<BackupRow> _rows = Array.Empty<BackupRow>();
+        private CancellationTokenSource _exportCancellation;
+        private string _exportProgress;
 
-        public BackupsSectionViewModel(BackupStatusService backups)
+        public BackupsSectionViewModel(BackupStatusService backups, BackupExportService export, IDialogService dialogs)
             : base(SettingsPageViewModel.AdminGroup, "Copias de seguridad", "Icon.Save")
         {
             _backups = backups ?? throw new ArgumentNullException(nameof(backups));
+            _export = export ?? throw new ArgumentNullException(nameof(export));
+            _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
             RefreshCommand = new AsyncRelayCommand(LoadAsync, () => !IsBusy);
+            ExportCommand = new AsyncRelayCommand(ExportAsync, () => !IsBusy);
+            CancelExportCommand = new RelayCommand(() => _exportCancellation?.Cancel(), () => IsExporting);
+        }
+
+        /// <summary>"Copia de seguridad…": asks where, then writes the whole database there.</summary>
+        public ICommand ExportCommand { get; }
+
+        /// <summary>"Cancelar" while exporting: stops and leaves no file.</summary>
+        public ICommand CancelExportCommand { get; }
+
+        public bool IsExporting => _exportCancellation != null;
+
+        /// <summary>"Copiando Specimens: 12000 filas…" while exporting.</summary>
+        public string ExportProgress
+        {
+            get => _exportProgress;
+            private set => SetProperty(ref _exportProgress, value);
+        }
+
+        private async Task ExportAsync()
+        {
+            var path = _dialogs.ChooseSaveFile("Copia de seguridad", "Copia de Probeta Control (*.sql.zip)|*.sql.zip",
+                _export.SuggestedFileName(DateTime.Now));
+            if (path == null)
+            {
+                return;
+            }
+
+            ExportResult result = null;
+            var cancelled = false;
+            _exportCancellation = new CancellationTokenSource();
+            OnPropertyChanged(nameof(IsExporting));
+            ExportProgress = "Preparando la copia…";
+            try
+            {
+                await RunAsync(async () =>
+                {
+                    try
+                    {
+                        var progress = new Progress<string>(text => ExportProgress = "Copiando " + text + "…");
+                        result = await _export.ExportAsync(path, progress, _exportCancellation.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        cancelled = true;
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is NotSupportedException
+                                               || ex is ArgumentException)
+                    {
+                        ShowMessage(MessageKind.Error, "No se pudo guardar el archivo: " + ex.Message);
+                    }
+                });
+            }
+            finally
+            {
+                _exportCancellation.Dispose();
+                _exportCancellation = null;
+                OnPropertyChanged(nameof(IsExporting));
+                ExportProgress = null;
+            }
+
+            if (result == null)
+            {
+                if (cancelled)
+                {
+                    ShowMessage(MessageKind.Info, "Copia cancelada: no se guardó ningún archivo.");
+                }
+
+                return;
+            }
+
+            // The history shows the new row; the message stays above it.
+            await LoadAsync();
+            ShowMessage(MessageKind.Success, result.Recorded
+                ? "Copia guardada: " + result.Details
+                : "Copia guardada: " + result.Details + " (no se pudo anotar en el historial).");
         }
 
         public BackupStatus Status

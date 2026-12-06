@@ -154,8 +154,8 @@ function Test-Restore([string]$sqlPath) {
             if ($different -ne '0') { throw "$different fotos de la copia no coinciden con las de la base de datos." }
         }
 
-        $shown = @(@('CompressionTests', 'ensayos'), @('Specimens', 'probetas'), @('SpecimenPhotos', 'fotos'), @('Clients', 'clientes')) |
-            Where-Object { $counts.ContainsKey($_[0]) } | ForEach-Object { "$($counts[$_[0]][1]) $($_[1])" }
+        $shown = @(@('CompressionTests', 'ensayo', 'ensayos'), @('Specimens', 'probeta', 'probetas'), @('SpecimenPhotos', 'foto', 'fotos'), @('Clients', 'cliente', 'clientes')) |
+            Where-Object { $counts.ContainsKey($_[0]) } | ForEach-Object { $n = $counts[$_[0]][1]; "$n $(if ("$n" -eq '1') { $_[1] } else { $_[2] })" }
         return "Restauración correcta en $($restoreDatabase): $($tables.Count) tablas, $($shown -join ', ')."
     }
     finally {

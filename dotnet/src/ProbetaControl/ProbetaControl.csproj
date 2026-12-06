@@ -35,6 +35,7 @@
 
   <ItemGroup>
     <Reference Include="System.Security" />
+    <Reference Include="System.IO.Compression" />
     <!-- Reports: GDI+ drawing (preview pages, printing) and the Windows print dialog. -->
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />

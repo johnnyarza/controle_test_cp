@@ -7,7 +7,7 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md) · [putting it into service](deployment.md).
 
-_Last updated: 2026-12-05 (automatic backup and its history, script 015; phase 10 started: screen-size sweep; phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
+_Last updated: 2026-12-05 (automatic backup and its history, script 015; "Copia de seguridad…" export; phase 10 started: screen-size sweep; phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
 
 ## Status
 
@@ -236,4 +236,16 @@ Started 2026-12-05.
   Administrators only), task as SYSTEM Monday–Friday 17:30 with catch-up, first run through the task with restore check, a
   second run with a missing copy folder (warning, event log entry), rows in BackupLog. It found one bug, fixed:
   `-Databases a,b` from `powershell -File` arrives as one string (now split on commas; no positional parameters).
-- **Left:** retire the Java code (`legacy-java/`) after switch day, while the old program is still the official record.
+- **"Copia de seguridad…"** (2026-12-05): Configuración → Copias de seguridad, administrators. `DatabaseExporter`
+  (one consistent read-only snapshot with the app's account; SHOW CREATE TABLE + rows as multi-row INSERTs, blobs in
+  hex; stored procedures from the embedded scripts; empty-database guard), `BackupExportService` (zip, "*.parcial"
+  renamed when complete, history row). Tested: round trip into an empty database (every table's CHECKSUM and
+  AUTO_INCREMENT equal, the procedure works), the guard, cancel, operators refused; the demo database exported (3 MB)
+  and loaded with the mysql client; the user restored an export of the demo database on the development PC (deployment.md steps). The tests found that `EXTRA LIKE '%GENERATED%'` also matches
+  `DEFAULT CURRENT_TIMESTAMP` columns (would have reset every date): computed columns are found by
+  GENERATION_EXPRESSION. Table names come out lower case from a Windows server (as with mysqldump): restore on Windows.
+- **Left:**
+  - retire the Java code (`legacy-java/`) after switch day, while the old program is still the official record;
+  - `database/backup/restore-backup.ps1` (to do, asked 2026-12-05): restore on the server in one command (unzip, check
+    the file is complete, create the database, load it; refuse to overwrite without the typed database name). Today the
+    manual steps in [deployment.md](deployment.md), "Restoring a backup", do it (tried on the development PC).

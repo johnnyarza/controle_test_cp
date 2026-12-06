@@ -29,7 +29,7 @@ namespace ProbetaControl.ViewModels.Settings
                 sections.Add(new ReportTextsSectionViewModel(services.ReportSettings));
                 sections.Add(new ReportImagesSectionViewModel(services.ReportImages, dialogs));
                 sections.Add(new LabelsSectionViewModel(services.LabelSettings, services.Reports, dialogs));
-                sections.Add(new BackupsSectionViewModel(services.Backups));
+                sections.Add(new BackupsSectionViewModel(services.Backups, services.BackupExport, dialogs));
             }
 
             sections.Add(new ConnectionSectionViewModel(services.Settings, dialogs, changeConnection));

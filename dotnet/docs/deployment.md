@@ -68,7 +68,9 @@ Carry them on a USB stick. Don't save the passwords in the repository (it is pub
       year, and once a month loads the backup into a scratch database and compares it with the real one. Each run is
       written to the history the program shows (Configuración → **Copias de seguridad**, administrators), to
       `backup.log` in the backup folder and, on errors, to the Windows event log (source *ProbetaControl Backup*).
-      Administrators are warned at login when the last run failed, or no backup was made for 2 working days.
+      Administrators are warned at login when the last run failed, or no backup was made for 2 working days. Besides,
+      an administrator can save a copy anywhere at any time (a USB stick, to keep one outside the server): Configuración
+      → Copias de seguridad → **Copia de seguridad…**.
    4. A backup now (before an import, on switch day): Task Scheduler → *Probeta Control - copia de seguridad* →
       **Ejecutar**, or in PowerShell as administrator `Start-ScheduledTask 'Probeta Control - copia de seguridad'`.
    The script, its settings and the password file live in `C:\ProgramData\ProbetaControl\backup` (administrators only).
@@ -130,14 +132,17 @@ Only when data was really lost or damaged; on the server, as root. `mysql.exe` i
 1. Everyone closes the program. Make a backup of the current state anyway ("A backup now", step 2.6): it may still
    hold data typed since the backup you are going to restore.
 2. Pick the file in the backup folder (`probeta_control-<date>_<time>.sql.zip`; the history in Configuración →
-   Copias de seguridad lists them) and unzip it.
+   Copias de seguridad lists them), or a copy an administrator made with **Copia de seguridad…** in that section
+   (same kind of file, wherever it was saved), and unzip it. Both load the same way. A copy from the program only
+   loads into an empty database: it stops at once, changing nothing, if the database already has tables.
 3. To look before replacing anything, load it into a scratch database and compare:
    `mysql.exe -u root -p -e "CREATE DATABASE probeta_revision CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"`, then
    `mysql.exe -u root -p probeta_revision < probeta_control-<date>_<time>.sql`. Drop it afterwards
    (`DROP DATABASE probeta_revision`).
 4. Replace: `mysql.exe -u root -p -e "DROP DATABASE probeta_control; CREATE DATABASE probeta_control CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"`,
    then `mysql.exe -u root -p probeta_control < probeta_control-<date>_<time>.sql`. The accounts and their rights stay
-   (MySQL keeps them when a database is dropped); `specimen_admin` must exist, it owns the stored procedure.
+   (MySQL keeps them when a database is dropped). Automatic backups: `specimen_admin` must exist, it owns the stored
+   procedure; a copy from the program creates it with root as owner.
 5. Start the program. If the backup is from an older version, it asks for **Actualizar base de datos** (step 2.3).
    Everything typed after the backup's date must be typed again.
 

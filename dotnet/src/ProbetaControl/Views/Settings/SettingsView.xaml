@@ -158,19 +158,34 @@
                     </Border>
 
                     <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <Button Style="{StaticResource PrimaryButton}" Content="Copia de seguridad…" Command="{Binding ExportCommand}"
+                                b:ButtonIcon.Icon="{StaticResource Icon.Save}" Margin="0,0,8,8"
+                                ToolTip="Guarda todos los datos en un archivo de este equipo (por ejemplo, en un USB)" />
                         <Button Content="Actualizar" Command="{Binding RefreshCommand}" b:ButtonIcon.Icon="{StaticResource Icon.Refresh}" Margin="0,0,8,8" />
                     </WrapPanel>
 
+                    <!-- While exporting: what is being copied, and Cancelar -->
+                    <Border DockPanel.Dock="Top" Background="{StaticResource Brush.SurfaceMuted}" CornerRadius="{StaticResource Radius.Control}"
+                            Padding="12,8" Margin="0,0,0,10" Visibility="{Binding IsExporting, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Cancelar" Command="{Binding CancelExportCommand}" Margin="12,0,0,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ExportProgress}" TextTrimming="CharacterEllipsis" />
+                                <ProgressBar Height="4" Margin="0,6,0,0" IsIndeterminate="{Binding IsExporting}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
                     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap">
                         <Run Text="{Binding CountText, Mode=OneWay}" />
-                        <Run Text="· Los archivos están en el servidor, en la carpeta indicada en Detalles. Cómo restaurar una copia: ayuda (F1)." />
+                        <Run Text="· Las copias automáticas están en el servidor, en la carpeta indicada en Detalles. Cómo restaurar una copia: ayuda (F1)." />
                     </TextBlock>
 
                     <Grid MinHeight="160">
                         <DataGrid ItemsSource="{Binding Rows}" AutomationProperties.Name="Historial de copias de seguridad">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Fecha" Binding="{Binding RanAt, StringFormat=dd/MM/yyyy HH:mm}" Width="130" MinWidth="125" />
-                                <DataGridTextColumn Header="Tipo" Binding="{Binding KindText}" Width="160" MinWidth="120" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding KindText}" Width="185" MinWidth="120" />
                                 <DataGridTemplateColumn Header="Resultado" Width="100" MinWidth="90">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>

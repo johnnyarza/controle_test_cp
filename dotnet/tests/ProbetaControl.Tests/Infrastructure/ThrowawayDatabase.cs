@@ -57,7 +57,8 @@ namespace ProbetaControl.Tests.Infrastructure
             Password = _settings.AppPassword,
         };
 
-        public static async Task<ThrowawayDatabase> CreateAsync(TestServer server, TestSettings settings)
+        /// <param name="migrate">False: an empty database (no tables), e.g. to load an export into.</param>
+        public static async Task<ThrowawayDatabase> CreateAsync(TestServer server, TestSettings settings, bool migrate = true)
         {
             var stamp = DateTime.UtcNow.ToString(StampFormat, CultureInfo.InvariantCulture);
             var name = Prefix + stamp + "_" + Guid.NewGuid().ToString("N").Substring(0, 6);
@@ -70,7 +71,9 @@ namespace ProbetaControl.Tests.Infrastructure
             try
             {
                 // The app test account already has SELECT/INSERT/UPDATE on probeta_test_* (setup script).
-                database.AppliedScripts = await new SchemaMigrator(database.AdminConnectionString).MigrateAsync();
+                database.AppliedScripts = migrate
+                    ? await new SchemaMigrator(database.AdminConnectionString).MigrateAsync()
+                    : Array.Empty<SchemaScript>();
             }
             catch
             {

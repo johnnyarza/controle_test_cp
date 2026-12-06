@@ -6,7 +6,7 @@ using ProbetaControl.Models;
 
 namespace ProbetaControl.Data
 {
-    /// <summary>Reads the backup history (BackupLog), which the server's backup script writes.</summary>
+    /// <summary>The backup history (BackupLog): the server's backup script writes most rows, the program adds its exports.</summary>
     public sealed class BackupLogRepository : RepositoryBase
     {
         private const string Columns = "Id, RanAt, Kind, Status, MachineName, Details, SizeBytes";
@@ -25,6 +25,19 @@ namespace ProbetaControl.Data
                     $"SELECT {Columns} FROM BackupLog ORDER BY RanAt DESC, Id DESC LIMIT @count", new { count }, null, cancellationToken))
                     .ConfigureAwait(false);
                 return rows.AsList();
+            }
+        }
+
+        /// <summary>Adds a row (an export from the program); <see cref="BackupLogEntry.RanAt"/> is the server's time.</summary>
+        public async Task AddAsync(BackupLogEntry entry, CancellationToken cancellationToken = default)
+        {
+            var details = entry.Details != null && entry.Details.Length > 1000 ? entry.Details.Substring(0, 1000) : entry.Details;
+            var machine = entry.MachineName != null && entry.MachineName.Length > 64 ? entry.MachineName.Substring(0, 64) : entry.MachineName;
+            using (var connection = await Db.OpenAsync(cancellationToken).ConfigureAwait(false))
+            {
+                await connection.ExecuteAsync(Cmd(
+                    "INSERT INTO BackupLog (Kind, Status, MachineName, Details, SizeBytes) VALUES (@Kind, @Status, @machine, @details, @SizeBytes)",
+                    new { entry.Kind, entry.Status, machine, details, entry.SizeBytes }, null, cancellationToken)).ConfigureAwait(false);
             }
         }
 

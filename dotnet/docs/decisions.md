@@ -111,4 +111,9 @@ Decisions taken while porting Probeta Control to C# / WPF, and why. Status: [por
   administrators can read. Every run is a row in `BackupLog` (script 015), which the program shows in Configuración →
   Copias de seguridad; administrators are warned at login when the last run failed or had warnings, the last restore
   check failed, or 2 working days passed without a backup. Restoring stays a manual job on the server
-  ([deployment.md](deployment.md)). Next: an administrators' "Copia de seguridad…" export from the program.
+  ([deployment.md](deployment.md)). Administrators can also save a copy from the program ("Copia de seguridad…"): the
+  program writes it itself (no MySQL tools on the PCs), with the app's account, from one consistent snapshot: table
+  structure (SHOW CREATE TABLE, with AUTO_INCREMENT, so numbers already printed on labels are never reused), all rows
+  (computed columns left out) and the stored procedure taken from the schema scripts (the app account can't read its
+  text). It loads into an empty database with the mysql client and refuses one with tables; one row in BackupLog
+  (`export`). Exports don't count for the login warning, which is about the server backup.
