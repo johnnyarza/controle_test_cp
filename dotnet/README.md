@@ -54,5 +54,7 @@ The new Probeta Control: a WPF app on .NET Framework 4.8, delivered as one `Prob
   the .NET Framework 4.8 offline installer inside. Raise `<Version>` in `ProbetaControl.csproj` before a release.
 - **Office server:** create the database and accounts with `dotnet/database/setup/create-production-accounts.sql`
   (on a copy with the real passwords; never commit them). Details: [porting-status.md](docs/porting-status.md), phase 8.
+- **Automatic backup:** `dotnet/database/backup/` (account script, scheduled task installer, backup script). Step by
+  step, and how to restore: [deployment.md](docs/deployment.md).
 - **Connection file:** an installed copy keeps it in `C:\ProgramData\ProbetaControl\ProbetaControl.config`; a
   `ProbetaControl.config` next to the exe (development, `demo-app`) takes precedence.

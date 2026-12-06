@@ -32,7 +32,11 @@ namespace ProbetaControl.Services
             LabelSettings = new LabelSettingsService(appSettings, session);
             Reports = new Reports.ReportService(Tests, Designs, Specimens, Clients, Providers, Materials, ReportSettings, LabelSettings, Clock);
             ServerInfo = new ServerInfoRepository(db, session);
+            Backups = new BackupStatusService(new BackupLogRepository(db, session), Clock);
         }
+
+        /// <summary>History and state of the server's automatic backup (Configuración, login warning).</summary>
+        public BackupStatusService Backups { get; }
 
         /// <summary>Server and schema version ("Acerca de").</summary>
         public ServerInfoRepository ServerInfo { get; }

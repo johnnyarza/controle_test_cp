@@ -102,3 +102,13 @@ Decisions taken while porting Probeta Control to C# / WPF, and why. Status: [por
   `--final`, which marks the database as production for good (`AppSettings.LegacyImportFinal`). Procedure in
   [porting-status.md](porting-status.md), phase 7.
 
+- **Backups** (decided 2026-12-05). The office server backs itself up: a scheduled task (as SYSTEM, Monday to Friday
+  at 17:30, catch-up when the server was off, since it runs Monday to Friday 8–18) runs `database/backup/backup-probeta.ps1`:
+  `mysqldump --single-transaction --routines` of `probeta_control` and, during the trial phase, `cp_db`, zipped,
+  copied to a second folder. Retention after a good run only: the last 30 plus the first of each month for 12
+  months. Once a month the dump is loaded into a scratch database and compared (tables, counts, photos). It runs with
+  its own account `specimen_backup` (server only, read-only, plus INSERT on `BackupLog`), password in a file only
+  administrators can read. Every run is a row in `BackupLog` (script 015), which the program shows in Configuración →
+  Copias de seguridad; administrators are warned at login when the last run failed or had warnings, the last restore
+  check failed, or 2 working days passed without a backup. Restoring stays a manual job on the server
+  ([deployment.md](deployment.md)). Next: an administrators' "Copia de seguridad…" export from the program.

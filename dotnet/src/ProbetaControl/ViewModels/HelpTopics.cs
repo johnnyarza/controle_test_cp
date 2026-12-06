@@ -66,6 +66,8 @@ namespace ProbetaControl.ViewModels
             [typeof(ReportTextsSectionViewModel)] = "config-informe",
             [typeof(ReportImagesSectionViewModel)] = "config-logo",
             [typeof(LabelsSectionViewModel)] = "config-etiquetas",
+            [typeof(BackupsSectionViewModel)] = "config-copias",
+            [typeof(BackupWarningViewModel)] = "config-copias",
             [typeof(ConnectionSectionViewModel)] = "config-conexion",
             [typeof(MyPasswordSectionViewModel)] = "config-contrasena",
             [typeof(AboutSectionViewModel)] = "config-acerca",

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -144,6 +145,42 @@ namespace ProbetaControl.ViewModels
                 }
 
                 ((TestsPageViewModel)CurrentPage).OnlyDue = true;
+            }
+        }
+
+        /// <summary>
+        /// Administrators only, after login: warns when the server's automatic backup needs a look (the last run
+        /// failed or had warnings, the last restore check failed, or no backup for <see cref="BackupStatus.MissedDaysToWarn"/>
+        /// working days). "Ver copias de seguridad" opens Configuración → Copias de seguridad.
+        /// </summary>
+        public async Task ShowBackupWarningAsync()
+        {
+            var today = Services.Clock.Today;
+            if (!Services.Session.IsAdmin || LocalSettings.BackupWarningHiddenOn == today)
+            {
+                return;
+            }
+
+            var status = await Services.Backups.GetStatusAsync();
+            if (!status.NeedsAttention)
+            {
+                return;
+            }
+
+            var dialog = new BackupWarningViewModel(status);
+            _dialogs.Show(dialog);
+            if (dialog.HideToday)
+            {
+                LocalSettings.BackupWarningHiddenOn = today;
+            }
+
+            if (dialog.ShowDetailsRequested)
+            {
+                SelectedNavigationItem = NavigationItems.First(item => item.Title == "Configuración");
+                if (CurrentPage is SettingsPageViewModel settings)
+                {
+                    settings.SelectedSection = settings.Find<BackupsSectionViewModel>();
+                }
             }
         }
 

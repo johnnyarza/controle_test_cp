@@ -74,7 +74,7 @@ None (last batch applied 2026-12-05).
 
 ## Configuración
 
-- **What each user sees.** Administrators: Usuarios, Datos del informe, Logo y sello, Etiquetas, Conexión, Mi contraseña, Acerca de.
+- **What each user sees.** Administrators: Usuarios, Datos del informe, Logo y sello, Etiquetas, Copias de seguridad, Conexión, Mi contraseña, Acerca de.
   Operators: Conexión, Mi contraseña, Acerca de.
 - **Usuarios.** "Nuevo usuario" asks for the user name (no spaces), full name, role and a first
   password (minimum 8 characters) that the user must change at the first login. "Restablecer
@@ -84,6 +84,14 @@ None (last batch applied 2026-12-05).
 - **Logo y sello.** The images printed on reports, stored in the database so every PC prints the same.
   PNG or JPG, up to 2 MB; a file that only has a .png/.jpg name but is another format is refused.
   The image is saved as soon as it is chosen; "Quitar" removes it.
+- **Copias de seguridad (administrators).** The server backs up Monday–Friday in the evening (catch-up if it was
+  off), keeps the last 30 + the first of each month for a year, and tests a restore once a month. The section shows
+  the state (green / amber with the problems) and the history: date, type, result (correcta / con avisos / fallida),
+  size, PC and details (files + server folder, or the error). At login an administrator is warned if the last backup
+  failed or had warnings, the last restore check failed, or 2 working days passed without a backup (may show once
+  after a long holiday). "Ver copias de seguridad" opens the section; "No volver a mostrar hoy en este equipo".
+  "No hay ninguna copia registrada" = the backup task isn't installed on the server. Restoring is done on the server
+  (support), not in the program.
 - **Conexión.** Shows the server, database and MySQL account of this PC. "Cambiar conexión…" closes
   the session and opens the connection form of the startup window; after saving, log in again.
 - **Mi contraseña.** Current password, new password twice (minimum 8 characters, different from the

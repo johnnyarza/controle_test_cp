@@ -115,6 +115,99 @@
             </DockPanel>
         </DataTemplate>
 
+        <!-- ===== Copias de seguridad ===== -->
+        <DataTemplate DataType="{x:Type s:BackupsSectionViewModel}">
+            <!-- The history takes the free height; on a short window the whole section scrolls instead of hiding it. -->
+            <ScrollViewer x:Name="SectionScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <DockPanel MinHeight="440" Height="{Binding ViewportHeight, ElementName=SectionScroll}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Copias de seguridad" Margin="0,0,16,0" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Text="La copia automática se hace en el servidor de lunes a viernes por la tarde." />
+                    </DockPanel>
+
+                    <Border DockPanel.Dock="Top" Style="{StaticResource MessageBanner}">
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- State: green when all is well, amber with the problems otherwise -->
+                    <Border DockPanel.Dock="Top" CornerRadius="{StaticResource Radius.Control}" Padding="12,10" Margin="0,0,0,10"
+                            Visibility="{Binding IsLoaded, Converter={StaticResource BoolToVisibility}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource Brush.SuccessSoft}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding Status.Problems}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding Status.LastBackupText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Status.LastRestoreCheckText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <WrapPanel DockPanel.Dock="Top" Style="{StaticResource Toolbar}">
+                        <Button Content="Actualizar" Command="{Binding RefreshCommand}" b:ButtonIcon.Icon="{StaticResource Icon.Refresh}" Margin="0,0,8,8" />
+                    </WrapPanel>
+
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap">
+                        <Run Text="{Binding CountText, Mode=OneWay}" />
+                        <Run Text="· Los archivos están en el servidor, en la carpeta indicada en Detalles. Cómo restaurar una copia: ayuda (F1)." />
+                    </TextBlock>
+
+                    <Grid MinHeight="160">
+                        <DataGrid ItemsSource="{Binding Rows}" AutomationProperties.Name="Historial de copias de seguridad">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding RanAt, StringFormat=dd/MM/yyyy HH:mm}" Width="130" MinWidth="125" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding KindText}" Width="160" MinWidth="120" />
+                                <DataGridTemplateColumn Header="Resultado" Width="100" MinWidth="90">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="Chip" HorizontalAlignment="Left" Padding="8,0" CornerRadius="9"
+                                                    Background="{StaticResource Brush.SuccessSoft}">
+                                                <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" />
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="warning">
+                                                    <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.WarningSoft}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="failed">
+                                                    <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.ErrorSoft}" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Tamaño" Binding="{Binding SizeText}" Width="80" MinWidth="70" />
+                                <DataGridTextColumn Header="Equipo" Binding="{Binding MachineName}" Width="110" MinWidth="80" />
+                                <DataGridTextColumn Header="Detalles" Binding="{Binding Details}" Width="*" MinWidth="200">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                            <Setter Property="ToolTip" Value="{Binding Details}" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <ProgressBar VerticalAlignment="Top" Height="3" Margin="1,1,1,0" IsIndeterminate="{Binding IsBusy}"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                    </Grid>
+                </DockPanel>
+            </ScrollViewer>
+        </DataTemplate>
+
         <!-- ===== Logo y sello ===== -->
         <DataTemplate x:Key="ImageSlotTemplate">
             <Border Style="{StaticResource Card}" Margin="0,0,12,12">

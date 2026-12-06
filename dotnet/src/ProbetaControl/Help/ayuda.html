@@ -462,7 +462,7 @@
 
 <section id="configuracion">
   <h2>Configuración</h2>
-  <p>Un menú a la izquierda con las secciones. Los administradores ven Usuarios, Datos del informe, Logo y sello, Etiquetas,
+  <p>Un menú a la izquierda con las secciones. Los administradores ven Usuarios, Datos del informe, Logo y sello, Etiquetas, Copias de seguridad,
     Conexión, Mi contraseña y Acerca de; los operadores, Conexión, Mi contraseña y Acerca de.</p>
 
   <h3 id="config-usuarios">Usuarios</h3>
@@ -490,6 +490,24 @@
       Imprímala en papel común y póngala sobre una hoja de etiquetas a contraluz: los recuadros deben coincidir; si se corren, ajuste los márgenes.</li>
   </ul>
   <p>Las etiquetas son siempre A4, aunque los informes usen Carta, y se imprimen a tamaño real.</p>
+
+  <h3 id="config-copias">Copias de seguridad</h3>
+  <p>El servidor hace una copia de seguridad de la base de datos de lunes a viernes por la tarde (y, si estaba apagado a esa hora,
+    en cuanto se enciende). Guarda las últimas 30 copias y la primera de cada mes durante un año; una vez al mes prueba que la copia
+    se puede restaurar. Esta sección (solo administradores) muestra el estado y el historial: fecha, tipo (copia automática o prueba
+    de restauración), resultado, tamaño, equipo y detalles (los archivos y la carpeta del servidor donde están, o el error).
+    <span class="btn">Actualizar</span> vuelve a leerlo.</p>
+  <ul class="list">
+    <li><b>Correcta</b>: todo bien. <b>Con avisos</b>: la copia se hizo, pero algo falló (por ejemplo, no se pudo copiar al segundo disco
+      o queda poco espacio). <b>Fallida</b>: no hay copia de ese día; el detalle dice por qué.</li>
+    <li>Al iniciar sesión, un administrador ve el aviso <b>Revise las copias de seguridad</b> si la última copia falló o terminó con avisos,
+      si falló la última prueba de restauración, o si pasaron 2 días hábiles sin copia (servidor apagado, tarea desactivada).
+      Después de un feriado largo el aviso puede salir una vez aunque todo esté bien.
+      <span class="btn">Ver copias de seguridad</span> abre esta sección; "No volver a mostrar hoy en este equipo" lo oculta hasta mañana.</li>
+    <li>Si dice que no hay ninguna copia registrada, la copia automática no está instalada en el servidor (se instala una vez, con la
+      guía de puesta en servicio del programa).</li>
+    <li>Restaurar una copia se hace en el servidor, no desde el programa: pida ayuda a soporte. Mientras tanto nadie debe usar el programa.</li>
+  </ul>
 
   <h3 id="config-conexion">Conexión</h3>
   <p>Muestra el servidor, la base de datos y la cuenta de MySQL de este equipo. <span class="btn">Cambiar conexión…</span> cierra la

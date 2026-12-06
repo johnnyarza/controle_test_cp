@@ -32,6 +32,13 @@ namespace ProbetaControl.Services
             set => Write("DueWarningHiddenOn", value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         }
 
+        /// <summary>"No volver a mostrar hoy" of the administrators' backup warning: the day it was hidden.</summary>
+        public static DateTime? BackupWarningHiddenOn
+        {
+            get => ReadDate("BackupWarningHiddenOn");
+            set => Write("BackupWarningHiddenOn", value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         /// <summary>The day the note above "Mostrar más" was last shown (once a day).</summary>
         public static DateTime? MoreRowsHintShownOn
         {

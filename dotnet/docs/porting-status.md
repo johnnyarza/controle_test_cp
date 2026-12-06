@@ -7,14 +7,14 @@ and is signed off.
 See also: [decisions](decisions.md) · [conventions, glossary and pitfalls](conventions.md) ·
 [development setup](../README.md) · [help topics](help-notes.md) · [putting it into service](deployment.md).
 
-_Last updated: 2026-12-05 (phase 10 started: screen-size sweep; phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
+_Last updated: 2026-12-05 (automatic backup and its history, script 015; phase 10 started: screen-size sweep; phase 8: installer, connection file in ProgramData, production accounts script; phases 5 and 6 reviewed; LegacyImport --replace / --final)._
 
 ## Status
 
 | Phase | Content | State |
 |---|---|---|
 | 1 | Solution, single-exe packing (Costura), theme (`Themes/`), shell window, async MVVM base | Done |
-| 2 | Numbered schema scripts 001–010 (011, material type, added in phase 4), `SchemaMigrator`, dev accounts, NUnit + throwaway databases | Done |
+| 2 | Numbered schema scripts 001–010 (011, material type, added in phase 4; 015, backup history, in phase 10), `SchemaMigrator`, dev accounts, NUnit + throwaway databases | Done |
 | 3 | Models, Dapper repositories (paging, audit, RowVersion, archive), services, business rules, login, DPAPI config, startup checks | Done |
 | 4 | Screens, in six groups (review after each) | Done |
 | 5 | PDF reports (PDFsharp), Excel export (ClosedXML), QR labels (QRCoder), in four groups | Done (reviewed 2026-12-05) |
@@ -226,4 +226,14 @@ Started 2026-12-05.
   - In a dialog taller than the screen (a dosificación with 8 materials is about 830 high, more than 1366 × 768 at
     100 % allows), Guardar / Cancelar scrolled out of sight: the button row is now in a bar fixed under the form.
   - Pages scroll as a whole at small sizes (the ensayo page's probeta list then shows few rows); left as is.
+- **Automatic backup** (2026-12-05, [decisions](decisions.md)): `database/backup/` holds `backup-probeta.ps1` (the
+  backup), `install-backup-task.ps1` (installs it on the server as a scheduled task) and `create-backup-account.sql`
+  (its MySQL account). Script 015 adds `BackupLog`; the program shows it in Configuración → Copias de seguridad
+  (administrators) and warns administrators at login (`BackupStatus` rules). Procedure: [deployment.md](deployment.md),
+  step 2.6; restoring: "Restoring a backup". Tested on the test server: backup of two databases, zip, copy, restore
+  check, retention (435 fake days → 40 kept), warning (copy folder missing) and failure (folder not writable) paths,
+  history rows. `install-backup-task.ps1` tested elevated on the development PC (then removed): private folder (SYSTEM +
+  Administrators only), task as SYSTEM Monday–Friday 17:30 with catch-up, first run through the task with restore check, a
+  second run with a missing copy folder (warning, event log entry), rows in BackupLog. It found one bug, fixed:
+  `-Databases a,b` from `powershell -File` arrives as one string (now split on commas; no positional parameters).
 - **Left:** retire the Java code (`legacy-java/`) after switch day, while the old program is still the official record.

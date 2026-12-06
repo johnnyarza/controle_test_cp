@@ -115,7 +115,7 @@ namespace ProbetaControl
                 showHelp: Views.Help.HelpViewer.Show);
             shell.DataContext = viewModel;
 
-            // The due-probetas warning opens once the main window is on screen.
+            // The due-probetas warning opens once the main window is on screen, then (administrators) the backup warning.
             EventHandler shown = null;
             shown = async (_, __) =>
             {
@@ -123,6 +123,16 @@ namespace ProbetaControl
                 try
                 {
                     await viewModel.ShowDueWarningAsync();
+                }
+                catch (Exception ex)
+                {
+                    ReportError(ex);
+                }
+
+                // Then, for administrators, the backup warning (if the server's backup needs a look).
+                try
+                {
+                    await viewModel.ShowBackupWarningAsync();
                 }
                 catch (Exception ex)
                 {
